@@ -73,25 +73,25 @@
 
 安装时先选择语言，再进入安装界面：
 
-![Lite 选择安装语言](mem-opt-lite/preview-language-lite.png)
+![Lite 选择安装语言](preview-language-lite.png)
 
 主界面新增“赞助me!”与“鸣谢榜单”按钮；鸣谢榜单显示爱发电公开名单并与同目录 `鸣谢名单.txt` 合并去重：
 
-![Lite 鸣谢榜单（公开名单示例）](mem-opt-lite/preview-thanks-lite.png)
+![Lite 鸣谢榜单（公开名单示例）](mem-opt-lite/preview-thanks.png)
 
-![Lite 鸣谢榜单空状态](mem-opt-lite/preview-thanks-lite-empty.png)
+![Lite 鸣谢榜单空状态](mem-opt-lite/preview-thanks-empty.png)
 
 ## Logo 与图标
 
 两版使用同一个 **MEM** 徽标：深空蓝黑磨砂圆角底板上，用冰青到荧光青绿渐变的几何字形拼出 `MEM`。三个字母共享统一笔画与圆角，`E` 的中横略短、右侧留白让三字母之间保持呼吸感；背景仅使用深空蓝黑、低对比星云/细颗粒与柔和光晕，不抢字形。
 
-![MemOpt Logo](preview-icon.png)
+![MemOpt Logo](assets\icon\memopt-icon.png)
 
-![图标多尺寸预览](preview-icon-sizes.png)
+![图标多尺寸预览](assets\icon\memopt-icon-sizes.png)
 
-- 设计源文件：[assets/logo/memopt-logo.svg](preview-logo.svg)（1024×1024，圆角方砖外部透明）。
-- 应用图标：[assets/icon/memopt.ico](preview.ico)，包含 16 / 24 / 32 / 48 / 64 / 128 / 256 七个 32 位带透明通道的尺寸；另附 256px 的 [memopt-icon.png](preview-icon.png)。
-- 生成脚本：[tools/build_icon.py](preview-build_icon.py)。修改 SVG 后，在完整版项目根目录用带 Pillow 的 Python 运行它（需要本机 Microsoft Edge 做无头渲染）重新生成 ico 与尺寸对照图，然后重新执行 `.\build.ps1`。脚本也会同步生成 `assets/icon/icon-{000,001,...}.png` 各尺寸单图。
+- 设计源文件：[assets/logo/memopt-logo.svg](assets\logo/memopt-logo.svg)（1024×1024，圆角方砖外部透明）。
+- 应用图标：[assets/icon/memopt.ico](assets\icon\memopt.ico)，包含 16 / 24 / 32 / 48 / 64 / 128 / 256 七个 32 位带透明通道的尺寸；另附 256px 的 [memopt-icon.png](assets\icon\memopt-icon.png)。
+- 生成脚本：[tools/build_icon.py](assets\tools\build_icon.py)。修改 SVG 后，在完整版项目根目录用带 Pillow 的 Python 运行它（需要本机 Microsoft Edge 做无头渲染）重新生成 ico 与尺寸对照图，然后重新执行 `.\build.ps1`。脚本也会同步生成 `assets/icon/icon-{000,001,...}.png` 各尺寸单图。
 - 完整版程序的 PE 图标资源（资源管理器、任务栏、开始菜单、快捷方式使用）与内嵌托管资源 `MemOpt.memopt.ico`（程序运行时加载）来自同一个 ico（Lite 同样嵌入图标）；窗口标题栏、任务栏按钮与托盘图标都会显示 MEM 徽标。若资源管理器仍缓存旧图标，按 `F5` 刷新或重新打开文件夹即可。
 
 ## 完整版功能特性
