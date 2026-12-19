@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 声明 XML 版本和字符编码；清单使用 UTF-8 编码便于系统读取。 -->
+<!-- assembly 是清单的根节点：manifestVersion 表示清单版本，xmlns 指定 Windows 程序集清单命名空间。 -->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <!-- assemblyIdentity 唯一标识此应用清单：版本号是 1.0.0.0，应用内部名称为 MemOpt.app。 -->
+  <assemblyIdentity version="1.0.0.0" name="MemOptLite.app" />
+  <!-- trustInfo 描述应用启动时所需的信任和权限信息。 -->
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
+    <!-- security 节包含应用所请求的操作系统安全权限。 -->
+    <security>
+      <!-- requestedPrivileges 定义是否需要提升为管理员权限。 -->
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <!-- 始终以管理员身份运行：程序清单会让 UAC 在手动启动时请求提升；
+             计划任务启动时也可通过 HighestAvailable 权限直接取得管理员令牌。 -->
+        <!-- level 为 requireAdministrator 表示启动前要求 UAC 提升；uiAccess false 表示不能绕过桌面完整性限制。 -->
+        <requestedExecutionLevel level="requireAdministrator" uiAccess="false" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+  <!-- compatibility 节告知 Windows 此程序兼容哪些系统版本。 -->
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <!-- application 内可列出支持的操作系统；下面的 GUID 代表 Windows 10 / Windows 11。 -->
+    <application>
+      <!-- Windows 10 / 11 -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+    </application>
+  </compatibility>
+  <!-- 声明系统 DPI 感知：在 125%/150% 等缩放比例下由 Windows 按原始分辨率绘制，
+       避免整个窗口被位图拉伸导致文字发虚。界面坐标由程序内的 UiScale 按 DPI 等比缩放。 -->
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true</dpiAware>
+    </windowsSettings>
+  </application>
+</assembly>

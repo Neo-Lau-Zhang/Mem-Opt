@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" role="img" aria-labelledby="memoptTitle memoptDesc">
+  <title id="memoptTitle">MemOpt — MEM</title>
+  <desc id="memoptDesc">Geometric MEM monogram in an ice-cyan gradient on a frosted, deep-space glass tile.</desc>
+
+  <defs>
+    <clipPath id="badgeClip">
+      <rect x="36" y="36" width="952" height="952" rx="214"/>
+    </clipPath>
+
+    <linearGradient id="badgeGrad" x1="120" y1="60" x2="900" y2="990" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#113044"/>
+      <stop offset="0.42" stop-color="#0A1C2C"/>
+      <stop offset="1" stop-color="#040D17"/>
+    </linearGradient>
+
+    <radialGradient id="auraTop" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(770 215) rotate(115) scale(430 350)">
+      <stop offset="0" stop-color="#32E5D3" stop-opacity="0.30"/>
+      <stop offset="0.52" stop-color="#1C90A6" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#0B1A28" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="auraBottom" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(175 870) rotate(-25) scale(430 330)">
+      <stop offset="0" stop-color="#5AC4EC" stop-opacity="0.20"/>
+      <stop offset="0.55" stop-color="#236A9C" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#0B1A28" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="topSheen" x1="512" y1="36" x2="512" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D9FFFB" stop-opacity="0.12"/>
+      <stop offset="0.55" stop-color="#B5F6F2" stop-opacity="0.035"/>
+      <stop offset="1" stop-color="#B5F6F2" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="edgeGrad" x1="120" y1="40" x2="905" y2="990" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#D1FDF8" stop-opacity="0.55"/>
+      <stop offset="0.34" stop-color="#7DEBE3" stop-opacity="0.18"/>
+      <stop offset="0.68" stop-color="#2B8FA6" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#8DF4E9" stop-opacity="0.30"/>
+    </linearGradient>
+
+    <linearGradient id="letterGrad" x1="72" y1="285" x2="940" y2="735" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F1FFFD"/>
+      <stop offset="0.28" stop-color="#BFFAF4"/>
+      <stop offset="0.63" stop-color="#7CEFE3"/>
+      <stop offset="1" stop-color="#3FE4CB"/>
+    </linearGradient>
+
+    <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="34"/>
+    </filter>
+
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="21"/>
+    </filter>
+
+    <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="17" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.76  0 0 0 0 0.96  0 0 0 0 1  0 0 0 0.5 0"/>
+    </filter>
+  </defs>
+
+  <!-- Deep-space frosted glass tile (transparent outside the rounded tile). -->
+  <g clip-path="url(#badgeClip)">
+    <rect x="36" y="36" width="952" height="952" fill="url(#badgeGrad)"/>
+    <rect x="36" y="36" width="952" height="952" fill="url(#auraTop)"/>
+    <rect x="36" y="36" width="952" height="952" fill="url(#auraBottom)"/>
+
+    <!-- Low-contrast frosted light bands. -->
+    <g filter="url(#softBlur)">
+      <path d="M-70 700 L 600 -60 L 770 -20 L 100 790 Z" fill="#9FE9F0" opacity="0.10"/>
+      <path d="M 380 1080 L 1060 360 L 1120 410 L 450 1110 Z" fill="#63D8CF" opacity="0.055"/>
+    </g>
+
+    <!-- Faint concentric glass rings, kept far below the letter contrast. -->
+    <circle cx="512" cy="512" r="418" stroke="#AFF7F2" stroke-opacity="0.05" stroke-width="1.5"/>
+    <circle cx="512" cy="512" r="468" stroke="#AFF7F2" stroke-opacity="0.032" stroke-width="1.5"/>
+
+    <!-- Soft glass reflection along the top edge. -->
+    <path d="M36 248 C 300 168 730 162 988 226 V36 H36 Z" fill="url(#topSheen)"/>
+
+    <!-- Fine frosted-glass grain. -->
+    <rect x="36" y="36" width="952" height="952" filter="url(#grain)" opacity="0.36"/>
+
+    <!-- Gentle inner edge falloff. -->
+    <rect x="36" y="36" width="952" height="952" rx="214" stroke="#02070C" stroke-opacity="0.34" stroke-width="24"/>
+  </g>
+
+  <!-- Glass rim highlights. -->
+  <rect x="36" y="36" width="952" height="952" rx="214" stroke="url(#edgeGrad)" stroke-width="3"/>
+  <rect x="45" y="45" width="934" height="934" rx="206" stroke="#D9FFFB" stroke-opacity="0.065" stroke-width="1.5"/>
+
+  <!-- MEM monogram: M / E / M, uniform 84-unit strokes, ice-cyan gradient. -->
+  <g transform="translate(0 8)">
+    <!-- Soft cyan glow behind the letters. -->
+    <g fill="none" stroke="#40E2D1" stroke-width="84" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" opacity="0.46">
+      <path d="M152 700 V305 L248 528 L344 305 V700"/>
+      <path d="M452 305 V700 M452 305 H612 M452 502 H592 M452 700 H612"/>
+      <path d="M722 700 V305 L818 528 L914 305 V700"/>
+    </g>
+
+    <!-- Letter faces. -->
+    <g fill="none" stroke="url(#letterGrad)" stroke-width="84" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M152 700 V305 L248 528 L344 305 V700"/>
+      <path d="M452 305 V700 M452 305 H612 M452 502 H592 M452 700 H612"/>
+      <path d="M722 700 V305 L818 528 L914 305 V700"/>
+    </g>
+  </g>
+</svg>

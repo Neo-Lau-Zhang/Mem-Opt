@@ -1,0 +1,12 @@
+# 测试工具与本地构建中间目录
+.uitest/
+dist/
+.vs/
+bin/
+obj/
+
+# 运行时生成的配置、历史与日志（含本机路径/用户名）
+MemOptSetting.ini
+MemOptHistory.tsv
+*.log
+*.tmp
