@@ -5,9 +5,9 @@
 - **MemOpt（完整版）**：功能齐全的后台内存优化工具，含主题与磨砂玻璃、多语言、全局快捷键、夜间免打扰、精细进程策略、自定义预设、优化历史趋势、诊断修复与更新检查等。
 - **MemOpt Lite（极简版）**：只保留三件核心事 —— **立即优化、自动优化、开机管理员自启**，另附带赞助与鸣谢榜单。
 
-两版均为单文件 exe，使用 Windows 自带的 .NET Framework 4.x，无第三方运行库依赖；配置保存在各自 exe 同目录，计划任务、快捷方式、配置文件互不冲突，**可以同时安装、同时运行**。本文件合并了两版 README，原始文档（未修改）见 [完整版 README](西西软件/Mem-Opt/README.md) 与 [Lite 版 README](西西软件/Mem-Opt/README-Lite.md)。
+两版均为单文件 exe，使用 Windows 自带的 .NET Framework 4.x，无第三方运行库依赖；配置保存在各自 exe 同目录，计划任务、快捷方式、配置文件互不冲突，**可以同时安装、同时运行**。本文件合并了两版 README。
 
-> 说明：本 README 位于桌面，文中图片与安装包使用相对桌面的路径（`西西软件/Mem-Opt/...`）；如果移动本文件，请同步调整资源路径，或将本文件放回桌面使用。
+
 
 ## 版本对比与选择
 
@@ -35,63 +35,63 @@
 
 主界面、设置界面（浅色 + 磨砂玻璃）：
 
-![主界面预览](西西软件/Mem-Opt/preview.png)
+![主界面预览](preview.png)
 
-![设置界面预览](西西软件/Mem-Opt/preview-settings.png)
+![设置界面预览](preview-settings.png)
 
 深色 + 磨砂玻璃：
 
-![深色主界面预览](西西软件/Mem-Opt/preview-dark.png)
+![深色主界面预览](preview-dark.png)
 
-![深色设置界面预览](西西软件/Mem-Opt/preview-settings-dark.png)
+![深色设置界面预览](preview-settings-dark.png)
 
 高级与维护、优化历史与趋势：
 
-![高级与维护](西西软件/Mem-Opt/preview-advanced.png)
+![高级与维护](preview-advanced.png)
 
-![优化历史与趋势](西西软件/Mem-Opt/preview-history.png)
+![优化历史与趋势](preview-history.png)
 
 高级与维护（向下滚动）：全局快捷键、夜间免打扰、精细流程规则与自定义预设：
 
-![全局快捷键与夜间免打扰](西西软件/Mem-Opt/preview-advanced-hotkeys.png)
+![全局快捷键与夜间免打扰](preview-advanced-hotkeys.png)
 
-![精细流程规则与自定义预设](西西软件/Mem-Opt/preview-advanced-rules.png)
+![精细流程规则与自定义预设](preview-advanced-rules.png)
 
 鸣谢榜单（显示爱发电公开名单并与同目录 `鸣谢名单.txt` 合并去重）：
 
-![鸣谢榜单（本地名单示例）](西西软件/Mem-Opt/preview-thanks-local.png)
+![鸣谢榜单（本地名单示例）](preview-thanks-local.png)
 
 安装程序界面（单文件 `MemOptSetup.exe`，启动后先选择语言）：
 
-![MemOpt 安装程序](西西软件/Mem-Opt/preview-setup.png)
+![MemOpt 安装程序](preview-setup.png)
 
-![选择安装语言](西西软件/Mem-Opt/preview-language.png)
+![选择安装语言](preview-language.png)
 
 ### Lite 版 MemOpt Lite
 
-![MemOpt Lite 主界面](西西软件/Mem-Opt/preview-lite.png)
+![MemOpt Lite 主界面](preview-lite.png)
 
 安装时先选择语言，再进入安装界面：
 
-![Lite 选择安装语言](西西软件/Mem-Opt/preview-language-lite.png)
+![Lite 选择安装语言](preview-language-lite.png)
 
 主界面新增“赞助me!”与“鸣谢榜单”按钮；鸣谢榜单显示爱发电公开名单并与同目录 `鸣谢名单.txt` 合并去重：
 
-![Lite 鸣谢榜单（公开名单示例）](西西软件/Mem-Opt/preview-thanks-lite.png)
+![Lite 鸣谢榜单（公开名单示例）](preview-thanks-lite.png)
 
-![Lite 鸣谢榜单空状态](西西软件/Mem-Opt/preview-thanks-lite-empty.png)
+![Lite 鸣谢榜单空状态](preview-thanks-lite-empty.png)
 
 ## Logo 与图标
 
 两版使用同一个 **MEM** 徽标：深空蓝黑磨砂圆角底板上，用冰青到荧光青绿渐变的几何字形拼出 `MEM`。三个字母共享统一笔画与圆角，`E` 的中横略短、右侧留白让三字母之间保持呼吸感；背景仅使用深空蓝黑、低对比星云/细颗粒与柔和光晕，不抢字形。
 
-![MemOpt Logo](西西软件/Mem-Opt/assets/icon/memopt-icon.png)
+![MemOpt Logo](preview-icon.png)
 
-![图标多尺寸预览](西西软件/Mem-Opt/assets/icon/memopt-icon-sizes.png)
+![图标多尺寸预览](preview-icon-sizes.png)
 
-- 设计源文件：[assets/logo/memopt-logo.svg](西西软件/Mem-Opt/assets/logo/memopt-logo.svg)（1024×1024，圆角方砖外部透明）。
-- 应用图标：[assets/icon/memopt.ico](西西软件/Mem-Opt/assets/icon/memopt.ico)，包含 16 / 24 / 32 / 48 / 64 / 128 / 256 七个 32 位带透明通道的尺寸；另附 256px 的 [memopt-icon.png](西西软件/Mem-Opt/assets/icon/memopt-icon.png)。
-- 生成脚本：[tools/build_icon.py](西西软件/Mem-Opt/tools/build_icon.py)。修改 SVG 后，在完整版项目根目录用带 Pillow 的 Python 运行它（需要本机 Microsoft Edge 做无头渲染）重新生成 ico 与尺寸对照图，然后重新执行 `.\build.ps1`。脚本也会同步生成 `assets/icon/icon-{000,001,...}.png` 各尺寸单图。
+- 设计源文件：[assets/logo/memopt-logo.svg](preview-logo.svg)（1024×1024，圆角方砖外部透明）。
+- 应用图标：[assets/icon/memopt.ico](preview.ico)，包含 16 / 24 / 32 / 48 / 64 / 128 / 256 七个 32 位带透明通道的尺寸；另附 256px 的 [memopt-icon.png](preview-icon.png)。
+- 生成脚本：[tools/build_icon.py](preview-build_icon.py)。修改 SVG 后，在完整版项目根目录用带 Pillow 的 Python 运行它（需要本机 Microsoft Edge 做无头渲染）重新生成 ico 与尺寸对照图，然后重新执行 `.\build.ps1`。脚本也会同步生成 `assets/icon/icon-{000,001,...}.png` 各尺寸单图。
 - 完整版程序的 PE 图标资源（资源管理器、任务栏、开始菜单、快捷方式使用）与内嵌托管资源 `MemOpt.memopt.ico`（程序运行时加载）来自同一个 ico（Lite 同样嵌入图标）；窗口标题栏、任务栏按钮与托盘图标都会显示 MEM 徽标。若资源管理器仍缓存旧图标，按 `F5` 刷新或重新打开文件夹即可。
 
 ## 完整版功能特性
@@ -609,4 +609,4 @@ mem-opt-lite/
 - 本项目仅支持 Windows 10/11；完整版的真实背景模糊依赖 DWM 的 Blur Behind 接口，不支持时自动降级为普通半透明。
 - 计划任务绑定当前 exe 路径；移动文件夹后需要重新勾选开机自启或重新运行相应的计划任务注册脚本。
 - 当前版本 `1.0.0.0`；构建产物为未签名 exe，分发时请自行校验哈希或在 Release 中附带校验值。
-- 本文档为两版 README 的合并版，原始 [完整版 README](西西软件/Mem-Opt/README.md) 与 [Lite 版 README](西西软件/Mem-Opt/README-Lite.md) 保持原样，未做修改。
+
