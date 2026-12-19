@@ -85,9 +85,9 @@
 
 两版使用同一个 **MEM** 徽标：深空蓝黑磨砂圆角底板上，用冰青到荧光青绿渐变的几何字形拼出 `MEM`。三个字母共享统一笔画与圆角，`E` 的中横略短、右侧留白让三字母之间保持呼吸感；背景仅使用深空蓝黑、低对比星云/细颗粒与柔和光晕，不抢字形。
 
-![MemOpt Logo](assets\icon\memopt-icon.png)
+![MemOpt Logo](assets/icon/memopt-icon.png)
 
-![图标多尺寸预览](assets\icon\memopt-icon-sizes.png)
+![图标多尺寸预览](assets/icon/memopt-icon-sizes.png)
 
 - 设计源文件：[assets/logo/memopt-logo.svg](assets\logo/memopt-logo.svg)（1024×1024，圆角方砖外部透明）。
 - 应用图标：[assets/icon/memopt.ico](assets\icon\memopt.ico)，包含 16 / 24 / 32 / 48 / 64 / 128 / 256 七个 32 位带透明通道的尺寸；另附 256px 的 [memopt-icon.png](assets\icon\memopt-icon.png)。
