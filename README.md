@@ -73,7 +73,7 @@
 
 安装时先选择语言，再进入安装界面：
 
-![Lite 选择安装语言](preview-language-lite.png)
+![Lite 选择安装语言](mem-opt-lite/preview-language.png)
 
 主界面新增“赞助me!”与“鸣谢榜单”按钮；鸣谢榜单显示爱发电公开名单并与同目录 `鸣谢名单.txt` 合并去重：
 
