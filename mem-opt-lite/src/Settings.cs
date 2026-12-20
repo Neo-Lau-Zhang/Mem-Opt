@@ -5,7 +5,7 @@ using System.Text;
 
 namespace MemOptLite
 {
-    // Lite 版只保留三个功能相关的配置：自动优化、开机自启与上次优化时间。
+    // Lite 版只保留功能相关的配置：自动优化、开机自启、上次优化时间与界面语言。
     internal sealed class Settings
     {
         public bool AutoOptimize = true;
@@ -13,12 +13,16 @@ namespace MemOptLite
         public int IntervalMinutes = 15;
         public bool StartupInitialized = false;
         public long LastOptimizeUtcTicks = 0;
+        // 界面语言：zh-CN（默认，兼容旧配置）或 en-US。
+        public string Language = LiteLoc.Chinese;
 
         public static string FilePath
         {
             get
             {
                 string testDir = Environment.GetEnvironmentVariable("MEMOPT_LITE_DATA_DIR");
+                // 兼容测试用的通用覆盖变量；Lite 专用变量优先。
+                if (string.IsNullOrEmpty(testDir)) testDir = Environment.GetEnvironmentVariable("MEMOPT_DATA_DIR");
                 if (!string.IsNullOrEmpty(testDir)) return Path.Combine(testDir, "MemOptLiteSetting.ini");
                 return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "MemOptLiteSetting.ini");
             }
@@ -65,6 +69,11 @@ namespace MemOptLite
                         if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out v))
                             s.LastOptimizeUtcTicks = Math.Max(0, v);
                     }
+                    else if (key.Equals("Language", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // 旧配置没有该项时保持默认 zh-CN；未知语言同样回退到 zh-CN。
+                        s.Language = LiteLoc.Normalize(value);
+                    }
                 }
             }
             catch { }
@@ -84,6 +93,7 @@ namespace MemOptLite
                 sb.AppendLine("IntervalMinutes=" + IntervalMinutes.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("StartupInitialized=" + (StartupInitialized ? "True" : "False"));
                 sb.AppendLine("LastOptimizeUtcTicks=" + LastOptimizeUtcTicks.ToString(CultureInfo.InvariantCulture));
+                sb.AppendLine("Language=" + LiteLoc.Normalize(Language));
                 File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
             }
             catch { }

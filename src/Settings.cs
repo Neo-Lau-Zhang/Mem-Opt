@@ -24,6 +24,8 @@ namespace MemOpt
 
     internal sealed class Settings
     {
+        public const string DefaultUpdateRepoUrl = "https://github.com/Neo-Lau-Zhang/Mem-Opt/releases";
+
         public bool AutoOptimize = true;
         public int ThresholdPercent = 85;
         public int IntervalMinutes = 15;
@@ -68,7 +70,7 @@ namespace MemOpt
         public NotificationPolicy NotifyPolicy = NotificationPolicy.Important;
         public int NotifyThresholdMB = 128;
         public bool UpdateCheckOnStartup = false;
-        public string UpdateRepoUrl = "";
+        public string UpdateRepoUrl = DefaultUpdateRepoUrl;
         public bool FollowHighContrast = true;
         // 界面语言：zh-CN / en-US。
         public string Language = "zh-CN";
@@ -323,7 +325,10 @@ namespace MemOpt
                         if (bool.TryParse(val, out b)) s.UpdateCheckOnStartup = b;
                         break;
                     case "UpdateRepoUrl":
-                        s.UpdateRepoUrl = (val ?? "").Trim();
+                        {
+                            string repo = (val ?? "").Trim();
+                            s.UpdateRepoUrl = repo.Length > 0 ? repo : DefaultUpdateRepoUrl;
+                        }
                         break;
                     case "FollowHighContrast":
                         if (bool.TryParse(val, out b)) s.FollowHighContrast = b;

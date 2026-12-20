@@ -121,9 +121,21 @@ namespace MemOptLite
         private readonly Color textColor = Color.FromArgb(29, 43, 69);
         private readonly Color mutedColor = Color.FromArgb(107, 123, 149);
 
+        private readonly Label lblTitle;
+        private readonly Label lblSub;
+        private readonly Label lblCaption;
         private readonly Label lblPercent;
         private readonly Label lblStatus;
         private readonly Label lblMemoryInfo;
+        private readonly Label lblTick0;
+        private readonly Label lblTick50;
+        private readonly Label lblTick100;
+        private readonly Label lblAutoTitle;
+        private readonly Label lblTh;
+        private readonly Label lblTh2;
+        private readonly Label lblInt;
+        private readonly Label lblMin;
+        private readonly Label lblLanguage;
         private readonly Label lblLast;
         private readonly LiteMemoryBar memBar;
         private readonly LiteButton btnOptimize;
@@ -135,13 +147,22 @@ namespace MemOptLite
         private readonly NumericUpDown numThreshold;
         private readonly NumericUpDown numInterval;
         private readonly CheckBox chkStartup;
+        private readonly ComboBox cboLanguage;
+        private readonly ToolTip tips;
+        // 三张卡片由 OnPaint 按当前语言布局重绘，切换语言时同步更新。
+        private Rectangle cardUsage;
+        private Rectangle cardAuto;
+        private Rectangle cardStartup;
+        private MemStatus lastStats;
+        private OptimizationResult lastResult;
+        private bool busy;
         private bool loading;
 
         public MainForm(TrayAppContext context)
         {
             ctx = context;
             using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
-            Text = "MemOpt Lite · 内存优化";
+            Text = "";
             ClientSize = Sz(460, 562);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -152,15 +173,34 @@ namespace MemOptLite
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
             try { Icon = AppIcon.Get(); } catch { }
 
-            Label lblTitle = MakeLabel("MemOpt Lite", 24, 16, 260, 34, 16F, FontStyle.Bold, ContentAlignment.MiddleLeft);
-            Label lblSub = MakeLabel("极简内存优化 · 只保留核心功能", 26, 48, 340, 18, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblTitle = MakeLabel("MemOpt Lite", 24, 16, 260, 34, 16F, FontStyle.Bold, ContentAlignment.MiddleLeft);
+            lblSub = MakeLabel("", 26, 48, 340, 18, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
             lblSub.ForeColor = mutedColor;
 
-            Label lblCaption = MakeLabel("内存占用", 44, 90, 160, 20, 9.5F, FontStyle.Bold, ContentAlignment.MiddleLeft);
+            // 语言选择器：放在标题区右上角，中文沿用紧凑位置，英文布局靠右对齐。
+            lblLanguage = MakeLabel("", 286, 22, 50, 24, 8.5F, FontStyle.Regular, ContentAlignment.MiddleRight);
+            lblLanguage.ForeColor = mutedColor;
+            cboLanguage = new ComboBox();
+            cboLanguage.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboLanguage.FlatStyle = FlatStyle.Standard;
+            cboLanguage.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            cboLanguage.BackColor = Color.FromArgb(250, 252, 255);
+            cboLanguage.ForeColor = textColor;
+            cboLanguage.Location = P(342, 22);
+            cboLanguage.Size = Sz(94, 24);
+            cboLanguage.Items.AddRange(LiteLoc.DisplayNames);
+            cboLanguage.SelectedIndex = 0;
+            cboLanguage.SelectedIndexChanged += delegate
+            {
+                if (loading) return;
+                ctx.SetLanguage(LiteLoc.CodeAt(cboLanguage.SelectedIndex));
+            };
+
+            lblCaption = MakeLabel("", 44, 90, 160, 20, 9.5F, FontStyle.Bold, ContentAlignment.MiddleLeft);
             lblPercent = MakeLabel("--.-%", 42, 108, 250, 48, 25F, FontStyle.Bold, ContentAlignment.MiddleLeft);
-            lblStatus = MakeLabel("读取中", 316, 92, 100, 22, 8.5F, FontStyle.Regular, ContentAlignment.MiddleRight);
+            lblStatus = MakeLabel("", 316, 92, 100, 22, 8.5F, FontStyle.Regular, ContentAlignment.MiddleRight);
             lblStatus.ForeColor = Color.FromArgb(63, 127, 108);
-            lblMemoryInfo = MakeLabel("正在读取系统内存…", 44, 158, 372, 18, 8F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblMemoryInfo = MakeLabel("", 44, 158, 372, 18, 8F, FontStyle.Regular, ContentAlignment.MiddleLeft);
             lblMemoryInfo.ForeColor = mutedColor;
 
             memBar = new LiteMemoryBar();
@@ -168,39 +208,39 @@ namespace MemOptLite
             memBar.Size = Sz(372, 14);
             memBar.Percent = 0;
 
-            Label lblTick0 = MakeLabel("0", 44, 200, 30, 14, 7.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
-            Label lblTick50 = MakeLabel("50", 230, 200, 30, 14, 7.5F, FontStyle.Regular, ContentAlignment.MiddleCenter);
-            Label lblTick100 = MakeLabel("100%", 386, 200, 30, 14, 7.5F, FontStyle.Regular, ContentAlignment.MiddleRight);
+            lblTick0 = MakeLabel("0", 44, 200, 30, 14, 7.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblTick50 = MakeLabel("50", 230, 200, 30, 14, 7.5F, FontStyle.Regular, ContentAlignment.MiddleCenter);
+            lblTick100 = MakeLabel("100%", 386, 200, 30, 14, 7.5F, FontStyle.Regular, ContentAlignment.MiddleRight);
             lblTick0.ForeColor = mutedColor; lblTick50.ForeColor = mutedColor; lblTick100.ForeColor = mutedColor;
 
             btnOptimize = new LiteButton();
-            btnOptimize.Text = "立即优化";
             btnOptimize.Location = P(44, 236);
             btnOptimize.Size = Sz(140, 38);
             btnOptimize.BackColor = Color.FromArgb(250, 252, 255);
             btnOptimize.Click += delegate { ctx.OptimizeNow(true); };
 
-            lblLast = MakeLabel("上次优化：暂无记录", 198, 236, 236, 38, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblLast = MakeLabel("", 198, 236, 236, 38, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
             lblLast.ForeColor = mutedColor;
+            lblLast.AutoEllipsis = true;
 
-            Label lblAutoTitle = MakeLabel("自动优化", 44, 316, 180, 22, 10F, FontStyle.Bold, ContentAlignment.MiddleLeft);
-            chkAuto = MakeCheck("内存占用高于阈值时自动优化", 44, 344, 372, 22);
+            lblAutoTitle = MakeLabel("", 44, 316, 180, 22, 10F, FontStyle.Bold, ContentAlignment.MiddleLeft);
+            chkAuto = MakeCheck("", 44, 344, 372, 22);
             chkAuto.CheckedChanged += delegate
             {
                 if (loading) return;
                 ctx.SetAutoOptimize(chkAuto.Checked);
             };
 
-            Label lblTh = MakeLabel("阈值", 44, 382, 42, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblTh = MakeLabel("", 44, 382, 42, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
             numThreshold = MakeNumeric(92, 376, 62, 50, 99, 1);
             numThreshold.ValueChanged += delegate { if (!loading) ctx.SetThreshold((int)numThreshold.Value); };
-            Label lblTh2 = MakeLabel("% 时触发", 158, 382, 66, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
-            Label lblInt = MakeLabel("最短间隔", 238, 382, 62, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblTh2 = MakeLabel("", 158, 382, 66, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblInt = MakeLabel("", 238, 382, 62, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
             numInterval = MakeNumeric(304, 376, 58, 1, 240, 1);
             numInterval.ValueChanged += delegate { if (!loading) ctx.SetInterval((int)numInterval.Value); };
-            Label lblMin = MakeLabel("分钟", 366, 382, 42, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblMin = MakeLabel("", 366, 382, 42, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
 
-            chkStartup = MakeCheck("开机自动启动（管理员权限，后台静默运行）", 44, 457, 372, 24);
+            chkStartup = MakeCheck("", 44, 457, 372, 24);
             chkStartup.CheckedChanged += delegate
             {
                 if (loading) return;
@@ -208,7 +248,6 @@ namespace MemOptLite
             };
 
             btnHide = new LiteButton();
-            btnHide.Text = "隐藏到托盘";
             btnHide.Location = P(24, 512);
             btnHide.Size = Sz(96, 34);
             btnHide.BackColor = Color.FromArgb(246, 241, 251);
@@ -220,7 +259,6 @@ namespace MemOptLite
             btnHide.Click += delegate { Hide(); ctx.NotifyHiddenToTray(); };
 
             btnExit = new LiteButton();
-            btnExit.Text = "退出程序";
             btnExit.Location = P(128, 512);
             btnExit.Size = Sz(84, 34);
             btnExit.BackColor = Color.FromArgb(246, 241, 251);
@@ -232,7 +270,6 @@ namespace MemOptLite
             btnExit.Click += delegate { ctx.ExitApp(); };
 
             btnSponsor = new LiteButton();
-            btnSponsor.Text = "赞助me!";
             btnSponsor.Location = P(220, 512);
             btnSponsor.Size = Sz(84, 34);
             btnSponsor.BackColor = Color.FromArgb(246, 241, 251);
@@ -244,7 +281,6 @@ namespace MemOptLite
             btnSponsor.Click += delegate { OpenSponsorPage(); };
 
             btnThanks = new LiteButton();
-            btnThanks.Text = "鸣谢榜单";
             btnThanks.Location = P(312, 512);
             btnThanks.Size = Sz(100, 34);
             btnThanks.BackColor = Color.FromArgb(246, 241, 251);
@@ -261,9 +297,15 @@ namespace MemOptLite
                 }
             };
 
+            tips = new ToolTip();
+            tips.AutoPopDelay = 8000;
+            tips.InitialDelay = 350;
+            tips.ReshowDelay = 100;
+            tips.ShowAlways = true;
+
             Controls.AddRange(new Control[]
             {
-                lblTitle, lblSub, lblCaption, lblPercent, lblStatus, lblMemoryInfo, memBar,
+                lblTitle, lblSub, lblLanguage, cboLanguage, lblCaption, lblPercent, lblStatus, lblMemoryInfo, memBar,
                 lblTick0, lblTick50, lblTick100, btnOptimize, lblLast,
                 lblAutoTitle, chkAuto, lblTh, numThreshold, lblTh2, lblInt, numInterval, lblMin,
                 chkStartup, btnHide, btnExit, btnSponsor, btnThanks
@@ -278,9 +320,157 @@ namespace MemOptLite
                     ctx.NotifyHiddenToTray();
                 }
             };
+            FormClosed += delegate { LiteLoc.LanguageChanged -= OnLanguageChanged; };
+            LiteLoc.LanguageChanged += OnLanguageChanged;
 
+            ApplyLanguage();
             RefreshFromSettings();
             try { UpdateStats(MemoryOptimizer.GetStatus()); } catch { }
+        }
+
+        private void OnLanguageChanged(object sender, EventArgs e)
+        {
+            if (!IsDisposed) ApplyLanguage();
+        }
+
+        // 按当前语言刷新全部文案、提示气泡与控件坐标。
+        // 中文沿用原来的 460 宽紧凑布局；英文内容更长，改用 580 宽的加宽布局，
+        // 三张卡片、标签、输入框、按钮与进度条一起重新排布。
+        public void ApplyLanguage()
+        {
+            bool en = LiteLoc.IsEnglish;
+            loading = true;
+            try
+            {
+                int index = LiteLoc.IndexOf(LiteLoc.Current);
+                if (cboLanguage.SelectedIndex != index) cboLanguage.SelectedIndex = index;
+            }
+            finally { loading = false; }
+
+            SuspendLayout();
+
+            // 与语言相关的静态文案
+            Text = LiteLoc.T("app.title");
+            lblSub.Text = LiteLoc.T("main.subtitle");
+            lblCaption.Text = LiteLoc.T("main.caption");
+            lblStatus.Text = LiteLoc.T("main.status.reading");
+            lblMemoryInfo.Text = LiteLoc.T("main.memInfo.loading");
+            lblLast.Text = LiteLoc.T("main.last.none");
+            lblAutoTitle.Text = LiteLoc.T("main.autoTitle");
+            chkAuto.Text = LiteLoc.T("main.autoCheck");
+            lblTh.Text = LiteLoc.T("main.threshold");
+            lblTh2.Text = LiteLoc.T("main.triggerSuffix");
+            lblInt.Text = LiteLoc.T("main.intervalLabel");
+            lblMin.Text = LiteLoc.T("main.unitMinutes");
+            chkStartup.Text = LiteLoc.T("main.startupCheck");
+            btnHide.Text = LiteLoc.T("main.hide");
+            btnExit.Text = LiteLoc.T("main.exit");
+            btnSponsor.Text = LiteLoc.T("main.sponsor");
+            btnThanks.Text = LiteLoc.T("main.thanks");
+            lblLanguage.Text = LiteLoc.T("main.language");
+            btnOptimize.Text = busy ? LiteLoc.T("main.optimizing") : LiteLoc.T("main.optimize");
+
+            if (en)
+            {
+                // 英文加宽布局：客户区 580 × 562，卡片宽 520（左右各 30）。
+                lblTitle.Bounds = R(24, 16, 260, 34);
+                lblSub.Bounds = R(26, 48, 360, 18);
+                lblLanguage.Bounds = R(386, 22, 68, 24);
+                cboLanguage.Bounds = R(460, 22, 96, 24);
+                lblCaption.Bounds = R(50, 90, 200, 20);
+                lblPercent.Bounds = R(48, 108, 280, 48);
+                lblStatus.Bounds = R(330, 92, 200, 22);
+                lblMemoryInfo.Bounds = R(50, 158, 480, 18);
+                memBar.Bounds = R(50, 184, 480, 14);
+                // 英文刻度标签加高 4px、拉宽“100%”标签，避免原版紧凑标签在英文界面裁切文字。
+                lblTick0.Bounds = R(50, 199, 30, 18);
+                lblTick50.Bounds = R(275, 199, 30, 18);
+                lblTick100.Bounds = R(490, 199, 40, 18);
+                btnOptimize.Bounds = R(50, 236, 160, 38);
+                lblLast.Bounds = R(220, 236, 310, 38);
+                lblAutoTitle.Bounds = R(50, 316, 240, 22);
+                chkAuto.Bounds = R(50, 344, 480, 22);
+                lblTh.Bounds = R(50, 382, 72, 20);
+                numThreshold.Bounds = R(126, 376, 62, 26);
+                lblTh2.Bounds = R(198, 382, 72, 20);
+                lblInt.Bounds = R(292, 382, 100, 20);
+                numInterval.Bounds = R(396, 376, 58, 26);
+                lblMin.Bounds = R(460, 382, 44, 20);
+                chkStartup.Bounds = R(50, 457, 480, 24);
+                btnHide.Bounds = R(30, 512, 124, 34);
+                btnExit.Bounds = R(176, 512, 84, 34);
+                btnSponsor.Bounds = R(282, 512, 136, 34);
+                btnThanks.Bounds = R(441, 512, 108, 34);
+                cardUsage = R(30, 76, 520, 218);
+                cardAuto = R(30, 308, 520, 116);
+                cardStartup = R(30, 438, 520, 60);
+                ClientSize = Sz(580, 562);
+            }
+            else
+            {
+                // 中文布局：与历史版本保持一致的尺寸和坐标。
+                lblTitle.Bounds = R(24, 16, 260, 34);
+                lblSub.Bounds = R(26, 48, 340, 18);
+                lblLanguage.Bounds = R(286, 22, 50, 24);
+                cboLanguage.Bounds = R(342, 22, 94, 24);
+                lblCaption.Bounds = R(44, 90, 160, 20);
+                lblPercent.Bounds = R(42, 108, 250, 48);
+                lblStatus.Bounds = R(316, 92, 100, 22);
+                lblMemoryInfo.Bounds = R(44, 158, 372, 18);
+                memBar.Bounds = R(44, 184, 372, 14);
+                lblTick0.Bounds = R(44, 200, 30, 14);
+                lblTick50.Bounds = R(230, 200, 30, 14);
+                lblTick100.Bounds = R(386, 200, 30, 14);
+                btnOptimize.Bounds = R(44, 236, 140, 38);
+                lblLast.Bounds = R(198, 236, 236, 38);
+                lblAutoTitle.Bounds = R(44, 316, 180, 22);
+                chkAuto.Bounds = R(44, 344, 372, 22);
+                lblTh.Bounds = R(44, 382, 42, 20);
+                numThreshold.Bounds = R(92, 376, 62, 26);
+                lblTh2.Bounds = R(158, 382, 66, 20);
+                lblInt.Bounds = R(238, 382, 62, 20);
+                numInterval.Bounds = R(304, 376, 58, 26);
+                lblMin.Bounds = R(366, 382, 42, 20);
+                chkStartup.Bounds = R(44, 457, 372, 24);
+                btnHide.Bounds = R(24, 512, 96, 34);
+                btnExit.Bounds = R(128, 512, 84, 34);
+                btnSponsor.Bounds = R(220, 512, 84, 34);
+                btnThanks.Bounds = R(312, 512, 100, 34);
+                cardUsage = R(24, 76, 412, 218);
+                cardAuto = R(24, 308, 412, 116);
+                cardStartup = R(24, 438, 412, 60);
+                ClientSize = Sz(460, 562);
+            }
+
+            // 提示气泡随语言更新。
+            tips.SetToolTip(cboLanguage, LiteLoc.T("tip.language"));
+            tips.SetToolTip(lblLanguage, LiteLoc.T("tip.language"));
+            tips.SetToolTip(numThreshold, LiteLoc.T("tip.threshold"));
+            tips.SetToolTip(numInterval, LiteLoc.T("tip.interval"));
+            tips.SetToolTip(btnSponsor, LiteLoc.T("tip.sponsor"));
+
+            ResumeLayout(false);
+
+            // 重新渲染会随语言变化的动态文本：状态、上次优化结果、完整提示。
+            if (lastStats != null) UpdateStats(lastStats);
+            if (lastResult != null) UpdateResult(lastResult);
+            tips.SetToolTip(lblLast, lblLast.Text);
+            KeepOnScreen();
+            Invalidate(true);
+        }
+
+        // 运行时从中文切到英文窗口会变宽；若超出工作区则把窗口移回屏幕内。
+        private void KeepOnScreen()
+        {
+            if (!Visible || WindowState != FormWindowState.Normal) return;
+            Rectangle wa = Screen.FromControl(this).WorkingArea;
+            int x = Left;
+            int y = Top;
+            if (Right > wa.Right) x = wa.Right - Width;
+            if (x < wa.Left) x = wa.Left;
+            if (Bottom > wa.Bottom) y = wa.Bottom - Height;
+            if (y < wa.Top) y = wa.Top;
+            if (x != Left || y != Top) Location = new Point(x, y);
         }
 
         public void RefreshFromSettings()
@@ -298,37 +488,39 @@ namespace MemOptLite
             finally { loading = false; }
         }
 
-        public void SetBusy(bool busy)
+        public void SetBusy(bool isBusy)
         {
+            busy = isBusy;
             btnOptimize.Enabled = !busy;
-            btnOptimize.Text = busy ? "正在优化…" : "立即优化";
+            btnOptimize.Text = busy ? LiteLoc.T("main.optimizing") : LiteLoc.T("main.optimize");
             btnOptimize.Invalidate();
         }
 
         public void UpdateStats(MemStatus st)
         {
             if (st == null) return;
+            lastStats = st;
             lblPercent.Text = st.UsedPercent.ToString("0.0") + "%";
             long total = (long)st.TotalBytes;
             long avail = (long)st.AvailBytes;
             long used = Math.Max(0, total - avail);
-            lblMemoryInfo.Text = "已用 " + MemoryOptimizer.FormatSize(used) + "   ·   可用 " +
-                MemoryOptimizer.FormatSize(avail) + "   ·   共 " + MemoryOptimizer.FormatSize(total);
+            lblMemoryInfo.Text = LiteLoc.F("main.memInfo", MemoryOptimizer.FormatSize(used),
+                MemoryOptimizer.FormatSize(avail), MemoryOptimizer.FormatSize(total));
             memBar.Percent = st.UsedPercent;
             memBar.Invalidate();
             if (st.UsedPercent >= ctx.Settings.ThresholdPercent)
             {
-                lblStatus.Text = "建议优化";
+                lblStatus.Text = LiteLoc.T("main.status.optimize");
                 lblStatus.ForeColor = Color.FromArgb(178, 84, 78);
             }
             else if (st.UsedPercent >= ctx.Settings.ThresholdPercent - 15)
             {
-                lblStatus.Text = "占用偏高";
+                lblStatus.Text = LiteLoc.T("main.status.high");
                 lblStatus.ForeColor = Color.FromArgb(165, 124, 52);
             }
             else
             {
-                lblStatus.Text = "运行平稳";
+                lblStatus.Text = LiteLoc.T("main.status.ok");
                 lblStatus.ForeColor = Color.FromArgb(63, 127, 108);
             }
         }
@@ -336,15 +528,17 @@ namespace MemOptLite
         public void UpdateResult(OptimizationResult r)
         {
             if (r == null) return;
-            string head = "上次优化 " + r.Time.ToString("HH:mm") + " · ";
+            lastResult = r;
+            string head = LiteLoc.F("main.last.head", r.Time.ToString("HH:mm"));
             if (!string.IsNullOrEmpty(r.Error))
             {
-                lblLast.Text = head + "部分失败：" + r.Error;
+                lblLast.Text = head + LiteLoc.F("main.last.partial", r.Error);
             }
             else
             {
-                lblLast.Text = head + "释放 " + MemoryOptimizer.FormatSize(r.FreedBytes) + "\r\n处理 " + r.ProcessCount + " 个进程";
+                lblLast.Text = head + LiteLoc.F("main.last.ok", MemoryOptimizer.FormatSize(r.FreedBytes), r.ProcessCount);
             }
+            tips.SetToolTip(lblLast, lblLast.Text);
         }
 
         private static void OpenSponsorPage()
@@ -366,14 +560,15 @@ namespace MemOptLite
             using (LinearGradientBrush bg = new LinearGradientBrush(ClientRectangle,
                 Color.FromArgb(236, 243, 252), Color.FromArgb(247, 241, 251), 90f))
                 g.FillRectangle(bg, ClientRectangle);
-            DrawCard(g, R(24, 76, 412, 218));
-            DrawCard(g, R(24, 308, 412, 116));
-            DrawCard(g, R(24, 438, 412, 60));
+            DrawCard(g, cardUsage);
+            DrawCard(g, cardAuto);
+            DrawCard(g, cardStartup);
             base.OnPaint(e);
         }
 
         private void DrawCard(Graphics g, Rectangle r)
         {
+            if (r.Width <= 0 || r.Height <= 0) return;
             RectangleF shadow = new RectangleF(r.X, r.Y + S(2), r.Width, r.Height);
             using (GraphicsPath sp = LiteDraw.RoundRect(shadow, S(14)))
             using (SolidBrush sb = new SolidBrush(Color.FromArgb(18, 60, 92, 150)))

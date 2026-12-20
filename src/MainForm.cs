@@ -52,6 +52,7 @@ namespace MemOpt
         private bool hasStats;
         private double currentPercent;
         private bool busyState;
+        private bool englishLayout;
         private OptimizationResult lastResult;
         private readonly Font chipFont = new Font(FontName, 8.5F, FontStyle.Regular, GraphicsUnit.Point);
 
@@ -197,14 +198,7 @@ namespace MemOpt
             btnHelp.Click += delegate { OpenLink("https://afdian.com/a/Neo_L_Z"); };
 
             btnSettings.TabIndex = 1;
-            btnSettings.Click += delegate
-            {
-                using (SettingsForm dlg = new SettingsForm(ctx, this))
-                {
-                    dlg.ShowDialog(this);
-                }
-                RefreshAutoCheckbox();
-            };
+            btnSettings.Click += delegate { ctx.OpenSettings(); };
 
             lblFooterHint = MakeLabel("关闭窗口将最小化到托盘 · 自动优化与系统选项已移至设置",
                 24, 593, 432, 18, 8F, FontStyle.Regular, ContentAlignment.MiddleCenter);
@@ -222,6 +216,64 @@ namespace MemOpt
                 btnHide, btnExit, btnOpen, btnHelp,
                 lblFooterHint
             });
+            ApplyLayout();
+        }
+
+        // 英文界面使用更宽的主窗口并重新排布所有控件，避免英文按钮和说明被截断；中文保持原宽度。
+        private void ApplyLayout()
+        {
+            bool en = Loc.English;
+            englishLayout = en;
+            int w = en ? 640 : 480;
+            ClientSize = new Size(UiScale.S(w), UiScale.S(616));
+            lblTitle.Bounds = UiScale.Rect(74, 16, en ? 300 : 220, 30);
+            lblSubtitle.Bounds = UiScale.Rect(75, 45, en ? 400 : 260, 18);
+            btnSettings.Bounds = UiScale.Rect(en ? w - 24 - 116 : 352, 24, en ? 116 : 104, 36);
+            lblMemCaption.Bounds = UiScale.Rect(46, 100, en ? 260 : 200, 20);
+            lblPercent.Bounds = UiScale.Rect(44, 116, en ? 360 : 300, 56);
+            lblMemHint.Bounds = UiScale.Rect(46, 174, en ? 360 : 280, 18);
+            memBar.Bounds = UiScale.Rect(46, 200, w - 92, 24);
+            float start = 46f;
+            float end = w - 46f;
+            for (int i = 0; i < 5; i++)
+            {
+                float center = start + (end - start) * i / 4f;
+                tickLabels[i].Bounds = UiScale.Rect((int)Math.Round(center - 20f), 227, 40, 16);
+            }
+            int[] colX = en ? new int[] { 46, 230, 414 } : new int[] { 46, 176, 306 };
+            int[] colW = en ? new int[] { 168, 168, 168 } : new int[] { 120, 120, 130 };
+            lblUsedCaption.Bounds = UiScale.Rect(colX[0], 257, colW[0], 16);
+            lblAvailCaption.Bounds = UiScale.Rect(colX[1], 257, colW[1], 16);
+            lblTotalCaption.Bounds = UiScale.Rect(colX[2], 257, colW[2], 16);
+            lblUsedValue.Bounds = UiScale.Rect(colX[0], 273, colW[0], 24);
+            lblAvailValue.Bounds = UiScale.Rect(colX[1], 273, colW[1], 24);
+            lblTotalValue.Bounds = UiScale.Rect(colX[2], 273, colW[2], 24);
+            btnOptimize.Bounds = UiScale.Rect(46, 326, en ? 176 : 150, 44);
+            lblLastTitle.Bounds = UiScale.Rect(en ? 244 : 214, 322, en ? 320 : 200, 18);
+            lblLast.Bounds = UiScale.Rect(en ? 244 : 214, 341, en ? 330 : 232, 40);
+            lblAutoSummary.Bounds = UiScale.Rect(44, 414, en ? 400 : 294, 22);
+            lblMode.Bounds = UiScale.Rect(en ? w - 40 - 160 : 330, 414, en ? 160 : 110, 22);
+            btnHistory.Bounds = UiScale.Rect(36, 474, en ? 182 : 130, 36);
+            btnAdvanced.Bounds = UiScale.Rect(en ? 229 : 175, 474, en ? 182 : 130, 36);
+            btnThanks.Bounds = UiScale.Rect(en ? 422 : 314, 474, en ? 182 : 130, 36);
+            btnHistory.Font = new Font(FontName, en ? 8.5F : 9F, FontStyle.Regular, GraphicsUnit.Point);
+            btnAdvanced.Font = new Font(FontName, en ? 8.5F : 9F, FontStyle.Regular, GraphicsUnit.Point);
+            btnThanks.Font = new Font(FontName, en ? 8.5F : 9F, FontStyle.Regular, GraphicsUnit.Point);
+            if (en)
+            {
+                btnHide.Bounds = UiScale.Rect(36, 542, 132, 36);
+                btnExit.Bounds = UiScale.Rect(176, 542, 96, 36);
+                btnOpen.Bounds = UiScale.Rect(280, 542, 168, 36);
+                btnHelp.Bounds = UiScale.Rect(456, 542, 148, 36);
+            }
+            else
+            {
+                btnHide.Bounds = UiScale.Rect(36, 542, 84, 36);
+                btnExit.Bounds = UiScale.Rect(128, 542, 84, 36);
+                btnOpen.Bounds = UiScale.Rect(220, 542, 120, 36);
+                btnHelp.Bounds = UiScale.Rect(348, 542, 96, 36);
+            }
+            lblFooterHint.Bounds = UiScale.Rect(24, 593, w - 48, 18);
         }
 
         private static void OpenLink(string url)
@@ -365,11 +417,12 @@ namespace MemOpt
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float u = UiScale.Factor;
 
+            float lw = englishLayout ? 640f : 480f;
             SurfacePainter.DrawLogo(g, UiScale.RectF(24f, 22f, 40f, 40f), pal);
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 86f, 432f, 300f), 18f * u, pal, false);
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 398f, 432f, 54f), 14f * u, pal, true);
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 464f, 432f, 56f), 16f * u, pal, false);
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 532f, 432f, 56f), 16f * u, pal, false);
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 86f, lw - 48f, 300f), 18f * u, pal, false);
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 398f, lw - 48f, 54f), 14f * u, pal, true);
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 464f, lw - 48f, 56f), 16f * u, pal, false);
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 532f, lw - 48f, 56f), 16f * u, pal, false);
 
             // 磨砂玻璃材质下，在卡片之上叠加跟随鼠标的轻微高光光晕。
             if (glow != null && pal.IsFrosted)
@@ -379,7 +432,7 @@ namespace MemOpt
 
             using (Pen divider = new Pen(pal.Divider, 1f * u))
             {
-                g.DrawLine(divider, UiScale.F(46f), UiScale.F(314.5f), UiScale.F(434f), UiScale.F(314.5f));
+                g.DrawLine(divider, UiScale.F(46f), UiScale.F(314.5f), UiScale.F(lw - 46f), UiScale.F(314.5f));
             }
 
             // 内存状态胶囊。
@@ -410,7 +463,8 @@ namespace MemOpt
                 chipBg = pal.StatusDangerBg;
                 chipFg = pal.StatusDangerText;
             }
-            RectangleF chip = UiScale.RectF(352f, 100f, 88f, 24f);
+            float chipW = englishLayout ? 136f : 88f;
+            RectangleF chip = UiScale.RectF(lw - 40f - chipW, 100f, chipW, 24f);
             using (SolidBrush cb = new SolidBrush(chipBg))
             {
                 DrawUtil.FillRound(g, cb, chip, 12f * u);
@@ -500,6 +554,8 @@ namespace MemOpt
         public void RefreshLanguage()
         {
             if (IsDisposed) return;
+            bool needLayout = englishLayout != Loc.English;
+            if (needLayout) ApplyLayout();
             Loc.Apply(this);
             Text = Loc.T("MemOpt · 内存优化");
             SetBusy(busyState);
@@ -513,6 +569,16 @@ namespace MemOpt
                 lblLast.ForeColor = pal.TextSecondary;
             }
             RefreshAutoCheckbox();
+            if (needLayout)
+            {
+                if (backdrop != null)
+                {
+                    backdrop.Dispose();
+                    backdrop = null;
+                }
+                EnsureBackdrop();
+                UpdateBlurBackdrop();
+            }
             Invalidate(true);
         }
 

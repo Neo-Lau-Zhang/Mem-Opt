@@ -21,6 +21,7 @@ namespace MemOpt
         private Bitmap backdrop;
         private Size backdropSize;
         private bool loading;
+        private bool englishLayout;
 
         private PreviewTile[] themeTiles;
         private PreviewTile[] barTiles;
@@ -79,8 +80,9 @@ namespace MemOpt
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             MinimizeBox = true;
-            ShowInTaskbar = false;
-            StartPosition = FormStartPosition.CenterParent;
+            // 与其他功能窗口一致：独立任务栏窗口，非模态打开，可与主界面同时使用。
+            ShowInTaskbar = true;
+            StartPosition = FormStartPosition.CenterScreen;
             Icon = AppIcon.Get();
             Font = UiDefaults.BaseFont;
             DoubleBuffered = true;
@@ -143,7 +145,6 @@ namespace MemOpt
                 string code = cmbLanguage.SelectedIndex == 1 ? "en-US" : "zh-CN";
                 if (string.Equals(code, ctx.Settings.Language, StringComparison.OrdinalIgnoreCase)) return;
                 ctx.SetLanguage(code);
-                RefreshLanguage();
             };
 
             // ----- 界面主题卡片（浅色 / 深色 + 独立磨砂玻璃开关） -----
@@ -394,6 +395,101 @@ namespace MemOpt
                 btnReset, btnApply, lblApplyState, btnDone
             });
             AcceptButton = btnDone;
+            ApplyLayout();
+        }
+
+        // 英文界面使用更宽的独立窗口并重新排布全部卡片内容；中文保持原宽度。
+        private void ApplyLayout()
+        {
+            bool en = Loc.English;
+            englishLayout = en;
+            int w = en ? 760 : 560;
+            ClientSize = new Size(UiScale.S(w), UiScale.S(976));
+            lblTitle.Bounds = UiScale.Rect(28, 16, en ? 400 : 240, 30);
+            lblSubtitle.Bounds = UiScale.Rect(29, 46, w - 58, 18);
+            lblLanguage.Bounds = UiScale.Rect(en ? w - 250 : 330, 22, en ? 72 : 56, 22);
+            cmbLanguage.Bounds = UiScale.Rect(en ? w - 168 : 394, 18, 138, 28);
+            lblThemeHeading.Bounds = UiScale.Rect(44, 86, 260, 20);
+            lblThemeHint.Bounds = UiScale.Rect(w - 44 - (en ? 300 : 216), 87, en ? 300 : 216, 18);
+            for (int i = 0; i < themeTiles.Length; i++)
+            {
+                themeTiles[i].Bounds = en
+                    ? UiScale.Rect(44 + i * 344, 110, 328, 84)
+                    : UiScale.Rect(44 + i * 244, 110, 228, 84);
+            }
+            swGlass.Bounds = UiScale.Rect(44, 204, 46, 26);
+            lblGlassTitle.Bounds = UiScale.Rect(98, 202, en ? 260 : 150, 28);
+            lblGlassHint.Bounds = UiScale.Rect(w - 44 - (en ? 300 : 284), 202, en ? 300 : 284, 28);
+            lblGlassHeading.Bounds = UiScale.Rect(44, 260, 280, 20);
+            lblGlassParamsHint.Bounds = UiScale.Rect(w - 44 - (en ? 300 : 240), 261, en ? 300 : 240, 18);
+            frostPreview.Bounds = UiScale.Rect(44, 284, w - 88, 58);
+            int[] colX = en ? new int[] { 44, 394, 44, 394 } : new int[] { 44, 294, 44, 294 };
+            int[] rowY = new int[] { 348, 348, 394, 394 };
+            int titleW = en ? 220 : 150;
+            int valueW = en ? 90 : 76;
+            int sliderW = en ? 300 : 226;
+            for (int i = 0; i < 4; i++)
+            {
+                sliderTitles[i].Bounds = UiScale.Rect(colX[i], rowY[i], titleW, 16);
+                sliderValues[i].Bounds = UiScale.Rect(colX[i] + titleW, rowY[i], valueW, 16);
+                sliders[i].Bounds = UiScale.Rect(colX[i], rowY[i] + 16, sliderW, 26);
+            }
+            lblBarHeading.Bounds = UiScale.Rect(44, 468, 260, 20);
+            lblBarHint.Bounds = UiScale.Rect(w - 44 - (en ? 300 : 216), 469, en ? 300 : 216, 18);
+            for (int i = 0; i < barTiles.Length; i++)
+            {
+                barTiles[i].Bounds = en
+                    ? UiScale.Rect(44 + i * 228, 490, 216, 84)
+                    : UiScale.Rect(44 + i * 162, 490, 148, 84);
+            }
+            swSmoothBar.Bounds = UiScale.Rect(44, 586, 46, 26);
+            lblSmoothBarTitle.Bounds = UiScale.Rect(98, 584, en ? 260 : 180, 28);
+            lblSmoothBarHint.Bounds = UiScale.Rect(w - 44 - (en ? 320 : 246), 584, en ? 320 : 246, 28);
+            lblAutoHeading.Bounds = UiScale.Rect(44, 662, 280, 20);
+            lblAutoHint.Bounds = UiScale.Rect(w - 44 - (en ? 320 : 216), 663, en ? 320 : 216, 18);
+            chkAuto.Bounds = UiScale.Rect(44, 688, w - 88, 24);
+            if (en)
+            {
+                lblThreshold.Bounds = UiScale.Rect(44, 720, 86, 22);
+                numThreshold.Bounds = UiScale.Rect(134, 716, 72, 30);
+                lblThresholdSuffix.Bounds = UiScale.Rect(214, 720, 88, 22);
+                lblInterval.Bounds = UiScale.Rect(342, 720, 96, 22);
+                numInterval.Bounds = UiScale.Rect(442, 716, 72, 30);
+                lblIntervalSuffix.Bounds = UiScale.Rect(522, 720, 60, 22);
+                lblMinCaption.Bounds = UiScale.Rect(44, 758, 230, 22);
+                numMinMb.Bounds = UiScale.Rect(278, 754, 72, 30);
+                lblMinSuffix.Bounds = UiScale.Rect(358, 758, 200, 22);
+            }
+            else
+            {
+                lblThreshold.Bounds = UiScale.Rect(44, 720, 40, 22);
+                numThreshold.Bounds = UiScale.Rect(84, 716, 72, 30);
+                lblThresholdSuffix.Bounds = UiScale.Rect(164, 720, 70, 22);
+                lblInterval.Bounds = UiScale.Rect(262, 720, 64, 22);
+                numInterval.Bounds = UiScale.Rect(332, 716, 72, 30);
+                lblIntervalSuffix.Bounds = UiScale.Rect(412, 720, 40, 22);
+                lblMinCaption.Bounds = UiScale.Rect(44, 758, 104, 22);
+                numMinMb.Bounds = UiScale.Rect(150, 754, 72, 30);
+                lblMinSuffix.Bounds = UiScale.Rect(230, 758, 100, 22);
+            }
+            chkAdmin.Bounds = UiScale.Rect(44, 792, w - 88, 24);
+            lblSysHeading.Bounds = UiScale.Rect(44, 848, 200, 20);
+            lblSysHint.Bounds = UiScale.Rect(w - 44 - (en ? 300 : 184), 849, en ? 300 : 184, 18);
+            chkStartup.Bounds = UiScale.Rect(44, 874, w - 88, 24);
+            if (en)
+            {
+                btnReset.Bounds = UiScale.Rect(24, 922, 132, 40);
+                btnApply.Bounds = UiScale.Rect(168, 922, 96, 40);
+                lblApplyState.Bounds = UiScale.Rect(272, 930, 300, 24);
+                btnDone.Bounds = UiScale.Rect(w - 24 - 120, 922, 120, 40);
+            }
+            else
+            {
+                btnReset.Bounds = UiScale.Rect(24, 922, 108, 40);
+                btnApply.Bounds = UiScale.Rect(140, 922, 96, 40);
+                lblApplyState.Bounds = UiScale.Rect(244, 930, 166, 24);
+                btnDone.Bounds = UiScale.Rect(416, 922, 120, 40);
+            }
         }
 
         private void UpdateSliderLabels()
@@ -535,6 +631,8 @@ namespace MemOpt
         public void RefreshLanguage()
         {
             if (IsDisposed) return;
+            bool needLayout = englishLayout != Loc.English;
+            if (needLayout) ApplyLayout();
             loading = true;
             cmbLanguage.Items.Clear();
             cmbLanguage.Items.Add("简体中文");
@@ -546,7 +644,25 @@ namespace MemOpt
             if (frostPreview != null) frostPreview.Invalidate();
             UpdateSliderLabels();
             UpdateDirtyState();
+            if (needLayout)
+            {
+                if (backdrop != null)
+                {
+                    backdrop.Dispose();
+                    backdrop = null;
+                }
+                EnsureBackdrop();
+                UpdateBlurBackdrop();
+            }
             Invalidate(true);
+        }
+
+        public void ReloadFromSettings()
+        {
+            if (IsDisposed) return;
+            LoadUiFromSettings();
+            RefreshLanguage();
+            ApplyPalette();
         }
 
         private void ApplyPendingSliders()
@@ -793,11 +909,12 @@ namespace MemOpt
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float u = UiScale.Factor;
 
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 74f, 512f, 168f), 18f * u, pal, false);
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 250f, 512f, 198f), 18f * u, pal, false);
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 456f, 512f, 184f), 18f * u, pal, false);
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 648f, 512f, 180f), 18f * u, pal, false);
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 836f, 512f, 74f), 16f * u, pal, false);
+            float lw = englishLayout ? 760f : 560f;
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 74f, lw - 48f, 168f), 18f * u, pal, false);
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 250f, lw - 48f, 198f), 18f * u, pal, false);
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 456f, lw - 48f, 184f), 18f * u, pal, false);
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 648f, lw - 48f, 180f), 18f * u, pal, false);
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 836f, lw - 48f, 74f), 16f * u, pal, false);
 
             if (glow != null && pal.IsFrosted)
             {

@@ -63,7 +63,7 @@ namespace MemOpt
                     if (exit != 0)
                     {
                         throw new InvalidOperationException(
-                            "注册开机自启任务失败（需要管理员权限）：" + LastLine(output));
+                            Loc.T("注册开机自启任务失败（需要管理员权限）：") + LastLine(output));
                     }
                 }
                 finally
@@ -78,7 +78,7 @@ namespace MemOpt
                 int exit = RunSchtasks("/Delete /TN \"" + TaskName + "\" /F", out output);
                 if (exit != 0 && IsEnabled())
                 {
-                    throw new InvalidOperationException("移除开机自启任务失败：" + LastLine(output));
+                    throw new InvalidOperationException(Loc.T("移除开机自启任务失败：") + LastLine(output));
                 }
             }
         }
@@ -197,7 +197,7 @@ namespace MemOpt
         private static string LastLine(string text)
         {
             // 没有任何输出时使用可读的兜底文本。
-            if (string.IsNullOrEmpty(text)) return "未知错误";
+            if (string.IsNullOrEmpty(text)) return Loc.T("未知错误");
             // 去除回车符并按换行拆分，便于取最后一行有效错误。
             string[] lines = text.Replace("\r", "").Split('\n');
             for (int i = lines.Length - 1; i >= 0; i--)
@@ -205,7 +205,7 @@ namespace MemOpt
                 string s = lines[i].Trim();
                 if (s.Length > 0) return s;
             }
-            return "未知错误";
+            return Loc.T("未知错误");
         }
     }
 }

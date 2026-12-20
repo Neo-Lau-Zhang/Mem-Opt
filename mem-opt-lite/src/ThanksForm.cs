@@ -13,13 +13,19 @@ namespace MemOptLite
     {
         private readonly float scale;
         private readonly string localFile;
+        private readonly Label lblTitle;
+        private readonly Label lblSub;
+        private readonly Label lblHeading;
         private readonly Label lblCount;
         private readonly Label lblStatus;
-        private readonly FlowLayoutPanel pnlNames;
         private readonly Label lblFooter;
+        private readonly FlowLayoutPanel pnlNames;
         private readonly LiteButton btnOpen;
         private readonly LiteButton btnRefresh;
         private readonly LiteButton btnClose;
+        private Rectangle cardRect;
+        // 最近一次读取完成的结果；null 表示正在读取（或尚未开始）。
+        private SponsorFetchResult result;
         private int requestId;
 
         public LiteThanksForm(MainForm owner)
@@ -27,7 +33,7 @@ namespace MemOptLite
             localFile = Path.Combine(Application.StartupPath, SponsorDirectory.LocalListFileName);
             using (Graphics g = Graphics.FromHwnd(IntPtr.Zero)) scale = g.DpiX / 96f;
 
-            Text = "MemOpt Lite · 鸣谢榜单";
+            Text = "";
             ClientSize = Sz(460, 500);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -40,11 +46,11 @@ namespace MemOptLite
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
             try { Icon = AppIcon.Get(); } catch { }
 
-            Label lblTitle = MakeLabel("鸣谢榜单", 24, 16, 412, 34, 16F, FontStyle.Bold, ContentAlignment.MiddleLeft);
-            Label lblSub = MakeLabel("感谢每一位支持 MemOpt Lite 的朋友", 26, 50, 408, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblTitle = MakeLabel("", 24, 16, 412, 34, 16F, FontStyle.Bold, ContentAlignment.MiddleLeft);
+            lblSub = MakeLabel("", 26, 50, 408, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
             lblSub.ForeColor = Color.FromArgb(107, 123, 149);
 
-            Label lblHeading = MakeLabel("爱发电公开名单", 44, 96, 200, 22, 9.5F, FontStyle.Bold, ContentAlignment.MiddleLeft);
+            lblHeading = MakeLabel("", 44, 96, 200, 22, 9.5F, FontStyle.Bold, ContentAlignment.MiddleLeft);
             lblCount = MakeLabel("", 300, 96, 116, 22, 8.5F, FontStyle.Regular, ContentAlignment.MiddleRight);
             lblCount.ForeColor = Color.FromArgb(107, 123, 149);
 
@@ -58,18 +64,18 @@ namespace MemOptLite
             pnlNames.BackColor = Color.FromArgb(250, 252, 255);
             pnlNames.Visible = false;
 
-            lblStatus = MakeLabel("正在读取爱发电公开名单…", 44, 126, 372, 236, 9F, FontStyle.Regular, ContentAlignment.MiddleCenter);
+            lblStatus = MakeLabel("", 44, 126, 372, 236, 9F, FontStyle.Regular, ContentAlignment.MiddleCenter);
             lblStatus.BackColor = Color.FromArgb(250, 252, 255);
             lblStatus.ForeColor = Color.FromArgb(107, 123, 149);
 
-            btnOpen = MakeButton("打开爱发电主页", 24, 396, 160, 36, true);
+            btnOpen = MakeButton("", 24, 396, 160, 36, true);
             btnOpen.Click += delegate { OpenSponsorPage(); };
-            btnRefresh = MakeButton("刷新", 196, 396, 100, 36, false);
+            btnRefresh = MakeButton("", 196, 396, 100, 36, false);
             btnRefresh.Click += delegate { BeginRefresh(); };
-            btnClose = MakeButton("关闭", 308, 396, 128, 36, false);
+            btnClose = MakeButton("", 308, 396, 128, 36, false);
             btnClose.Click += delegate { Close(); };
 
-            lblFooter = MakeLabel("昵称来自爱发电公开名单，并合并同目录 鸣谢名单.txt", 24, 444, 412, 38, 8F, FontStyle.Regular, ContentAlignment.MiddleCenter);
+            lblFooter = MakeLabel("", 24, 444, 412, 38, 8F, FontStyle.Regular, ContentAlignment.MiddleCenter);
             lblFooter.ForeColor = Color.FromArgb(107, 123, 149);
 
             Controls.AddRange(new Control[]
@@ -80,7 +86,84 @@ namespace MemOptLite
             AcceptButton = btnClose;
             CancelButton = btnClose;
             Shown += delegate { BeginRefresh(); };
-            FormClosed += delegate { requestId++; };
+            FormClosed += delegate
+            {
+                requestId++;
+                LiteLoc.LanguageChanged -= OnLanguageChanged;
+            };
+            LiteLoc.LanguageChanged += OnLanguageChanged;
+            ApplyLanguage();
+        }
+
+        private void OnLanguageChanged(object sender, EventArgs e)
+        {
+            if (!IsDisposed) ApplyLanguage();
+        }
+
+        // 按当前语言刷新文案与布局：中文 460 宽（原来尺寸），英文 600 宽以容纳更长的按钮和说明。
+        public void ApplyLanguage()
+        {
+            bool en = LiteLoc.IsEnglish;
+            SuspendLayout();
+
+            Text = LiteLoc.T("thanks.title");
+            lblTitle.Text = LiteLoc.T("thanks.heading");
+            lblSub.Text = LiteLoc.T("thanks.subtitle");
+            lblHeading.Text = LiteLoc.T("thanks.listHeading");
+            btnOpen.Text = LiteLoc.T("thanks.open");
+            btnRefresh.Text = LiteLoc.T("thanks.refresh");
+            btnClose.Text = LiteLoc.T("thanks.close");
+
+            if (en)
+            {
+                lblTitle.Bounds = R(24, 16, 552, 34);
+                lblSub.Bounds = R(26, 50, 548, 20);
+                lblHeading.Bounds = R(44, 96, 300, 22);
+                lblCount.Bounds = R(380, 96, 160, 22);
+                pnlNames.Bounds = R(44, 126, 512, 236);
+                lblStatus.Bounds = R(44, 126, 512, 236);
+                btnOpen.Bounds = R(24, 396, 180, 36);
+                btnRefresh.Bounds = R(344, 396, 100, 36);
+                btnClose.Bounds = R(456, 396, 120, 36);
+                lblFooter.Bounds = R(24, 444, 552, 38);
+                cardRect = R(24, 80, 552, 300);
+                ClientSize = Sz(600, 500);
+            }
+            else
+            {
+                lblTitle.Bounds = R(24, 16, 412, 34);
+                lblSub.Bounds = R(26, 50, 408, 20);
+                lblHeading.Bounds = R(44, 96, 200, 22);
+                lblCount.Bounds = R(300, 96, 116, 22);
+                pnlNames.Bounds = R(44, 126, 372, 236);
+                lblStatus.Bounds = R(44, 126, 372, 236);
+                btnOpen.Bounds = R(24, 396, 160, 36);
+                btnRefresh.Bounds = R(196, 396, 100, 36);
+                btnClose.Bounds = R(308, 396, 128, 36);
+                lblFooter.Bounds = R(24, 444, 412, 38);
+                cardRect = R(24, 80, 412, 300);
+                ClientSize = Sz(460, 500);
+            }
+
+            ResumeLayout(false);
+            // 重新应用当前状态（读取中 / 空名单 / 昵称列表）对应的文案。
+            ApplyResultTexts();
+            KeepOnScreen();
+            Invalidate(true);
+        }
+
+        // 语言变化时弹窗可能已打开：保持完整可见。
+        private void KeepOnScreen()
+        {
+            if (!Visible || WindowState != FormWindowState.Normal) return;
+            Rectangle wa = Screen.FromControl(this).WorkingArea;
+            int x = Left;
+            int y = Top;
+            if (Right > wa.Right) x = wa.Right - Width;
+            if (x < wa.Left) x = wa.Left;
+            if (Bottom > wa.Bottom) y = wa.Bottom - Height;
+            if (y < wa.Top) y = wa.Top;
+            if (x != Left || y != Top) Location = new Point(x, y);
         }
 
         private Label MakeLabel(string text, int x, int y, int w, int h, float size, FontStyle style, ContentAlignment align)
@@ -130,7 +213,7 @@ namespace MemOptLite
             using (LinearGradientBrush bg = new LinearGradientBrush(ClientRectangle,
                 Color.FromArgb(236, 243, 252), Color.FromArgb(247, 241, 251), 90f))
                 g.FillRectangle(bg, ClientRectangle);
-            DrawCard(g, R(24, 80, 412, 300));
+            if (cardRect.Width > 0 && cardRect.Height > 0) DrawCard(g, cardRect);
             base.OnPaint(e);
         }
 
@@ -151,11 +234,8 @@ namespace MemOptLite
         private void BeginRefresh()
         {
             int id = ++requestId;
-            btnRefresh.Enabled = false;
-            lblCount.Text = "";
-            lblStatus.Text = "正在读取爱发电公开名单…";
-            lblStatus.Visible = true;
-            pnlNames.Visible = false;
+            result = null;
+            ApplyResultTexts();
             string fileForThread = localFile;
             ThreadPool.QueueUserWorkItem(delegate
             {
@@ -177,28 +257,48 @@ namespace MemOptLite
         private void ShowResult(SponsorFetchResult res)
         {
             if (IsDisposed) return;
+            result = res;
+            ApplyResultTexts();
+        }
+
+        // 根据最近一次结果（或读取中状态）刷新数量、空状态/错误说明、昵称标签和页脚。
+        // 语言切换时重新调用，已显示的名单与计数会立即换成新语言。
+        private void ApplyResultTexts()
+        {
+            SponsorFetchResult res = result;
+            if (res == null)
+            {
+                btnRefresh.Enabled = false;
+                lblCount.Text = "";
+                lblFooter.Text = LiteLoc.T("thanks.footerOk");
+                lblStatus.Visible = true;
+                pnlNames.Visible = false;
+                lblStatus.Text = LiteLoc.T("thanks.loading");
+                return;
+            }
+
             btnRefresh.Enabled = true;
-            lblCount.Text = "共 " + res.Names.Count + " 位";
+            lblCount.Text = res.Names.Count == 1
+                ? LiteLoc.T("thanks.countOne")
+                : LiteLoc.F("thanks.count", res.Names.Count);
+
+            // 昵称标签的最大宽度跟随面板宽度：中文 310，英文加宽面板可到 430。
+            int maxChipWidth = LiteLoc.IsEnglish ? 430 : 310;
             pnlNames.SuspendLayout();
             pnlNames.Controls.Clear();
             if (res.Names.Count == 0)
             {
                 lblStatus.Visible = true;
                 pnlNames.Visible = false;
-                if (!res.NetworkOk)
-                {
-                    lblStatus.Text = "暂时无法连接爱发电\r\n请检查网络后点击“刷新”重试。";
-                }
-                else
-                {
-                    lblStatus.Text = "还没有赞助者，期待你的支持";
-                }
+                lblStatus.Text = !res.NetworkOk
+                    ? LiteLoc.T("thanks.netError")
+                    : LiteLoc.T("thanks.empty");
             }
             else
             {
                 for (int i = 0; i < res.Names.Count; i++)
                 {
-                    LiteThanksChip chip = new LiteThanksChip(res.Names[i], scale);
+                    LiteThanksChip chip = new LiteThanksChip(res.Names[i], scale, maxChipWidth);
                     pnlNames.Controls.Add(chip);
                 }
                 pnlNames.Visible = true;
@@ -206,8 +306,8 @@ namespace MemOptLite
             }
             pnlNames.ResumeLayout();
             lblFooter.Text = res.NetworkOk
-                ? "昵称来自爱发电公开名单，并合并同目录 鸣谢名单.txt"
-                : "未能连接爱发电，当前仅显示本地 鸣谢名单.txt";
+                ? LiteLoc.T("thanks.footerOk")
+                : LiteLoc.T("thanks.footerOffline");
         }
 
         private static void OpenSponsorPage()
@@ -233,7 +333,7 @@ namespace MemOptLite
         private readonly string text;
         private readonly float scale;
 
-        public LiteThanksChip(string text, float scale)
+        public LiteThanksChip(string text, float scale, int maxWidthLogical)
         {
             this.text = text ?? "";
             this.scale = scale;
@@ -243,7 +343,7 @@ namespace MemOptLite
             Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
             BackColor = Color.FromArgb(250, 252, 255);
             int textWidth = TextRenderer.MeasureText(this.text, Font).Width;
-            int maxWidth = (int)Math.Round(310 * scale);
+            int maxWidth = (int)Math.Round(maxWidthLogical * scale);
             if (textWidth > maxWidth) textWidth = maxWidth;
             Size = new Size(textWidth + (int)Math.Round(22 * scale), (int)Math.Round(28 * scale));
             Margin = new Padding((int)Math.Round(4 * scale));

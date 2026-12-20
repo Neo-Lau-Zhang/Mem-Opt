@@ -70,12 +70,15 @@ namespace MemOptLite
                 }
             }
 
+            // 在可能弹出的启动提示之前先按配置初始化界面语言。
+            try { LiteLoc.SetLanguage(Settings.Load().Language); } catch { }
+
             bool created;
             using (Mutex mutex = new Mutex(true, "Local\\MemOptLite.SingleInstance", out created))
             {
                 if (!created)
                 {
-                    MessageBox.Show("MemOpt Lite 已在运行，请在系统托盘查看。", "MemOpt Lite",
+                    MessageBox.Show(LiteLoc.T("program.alreadyRunning"), "MemOpt Lite",
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
@@ -88,7 +91,7 @@ namespace MemOptLite
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("MemOpt Lite 启动失败：\n" + ex.Message, "MemOpt Lite",
+                    MessageBox.Show(LiteLoc.F("program.startupFailed", ex.Message), "MemOpt Lite",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 GC.KeepAlive(mutex);

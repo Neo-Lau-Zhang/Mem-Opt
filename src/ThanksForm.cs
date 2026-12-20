@@ -31,6 +31,7 @@ namespace MemOpt
 
         private int requestId;
         private string localFile;
+        private bool englishLayout;
 
         public ThanksForm(MainForm owner, ThemePalette palette)
         {
@@ -81,14 +82,18 @@ namespace MemOpt
 
         private void BuildUi()
         {
-            lblTitle = MakeLabel(Loc.T("鸣谢榜单"), 28, 18, 300, 30, 16F, FontStyle.Bold, ContentAlignment.MiddleLeft);
-            lblSubtitle = MakeLabel(Loc.T("感谢每一位支持 MemOpt 的朋友"), 29, 48, 404, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            englishLayout = Loc.English;
+            int w = englishLayout ? 580 : 460;
+            int h = englishLayout ? 548 : 528;
+            ClientSize = new Size(UiScale.S(w), UiScale.S(h));
+            lblTitle = MakeLabel(Loc.T("鸣谢榜单"), 28, 18, w - 56, 30, 16F, FontStyle.Bold, ContentAlignment.MiddleLeft);
+            lblSubtitle = MakeLabel(Loc.T("感谢每一位支持 MemOpt 的朋友"), 29, 48, w - 58, 20, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
 
-            lblHeading = MakeLabel(Loc.T("爱发电公开名单"), 40, 98, 280, 22, 9.5F, FontStyle.Bold, ContentAlignment.MiddleLeft);
-            lblCount = MakeLabel("", 320, 98, 100, 22, 8.5F, FontStyle.Regular, ContentAlignment.MiddleRight);
+            lblHeading = MakeLabel(Loc.T("爱发电公开名单"), 40, 98, w - 40 - 180, 22, 9.5F, FontStyle.Bold, ContentAlignment.MiddleLeft);
+            lblCount = MakeLabel("", w - 40 - 140, 98, 140, 22, 8.5F, FontStyle.Regular, ContentAlignment.MiddleRight);
 
             pnlNames = new FlowLayoutPanel();
-            pnlNames.Bounds = UiScale.Rect(40, 128, 380, 270);
+            pnlNames.Bounds = UiScale.Rect(40, 128, w - 80, englishLayout ? 286 : 270);
             pnlNames.AutoScroll = true;
             pnlNames.WrapContents = true;
             pnlNames.FlowDirection = FlowDirection.LeftToRight;
@@ -96,17 +101,18 @@ namespace MemOpt
             pnlNames.TabStop = false;
             pnlNames.Visible = false;
 
-            lblStatus = MakeLabel(Loc.T("正在读取爱发电公开名单…"), 40, 128, 380, 270, 9F, FontStyle.Regular, ContentAlignment.MiddleCenter);
+            lblStatus = MakeLabel(Loc.T("正在读取爱发电公开名单…"), 40, 128, w - 80, englishLayout ? 286 : 270, 9F, FontStyle.Regular, ContentAlignment.MiddleCenter);
             lblStatus.Padding = new Padding(UiScale.S(12));
 
-            btnOpen = MakeButton(Loc.T("打开爱发电主页"), 36, 434, 170, 40, SoftButtonKind.Primary);
+            int bottom = h - 94;
+            btnOpen = MakeButton(Loc.T("打开爱发电主页"), 36, bottom, englishLayout ? 180 : 170, 40, SoftButtonKind.Primary);
             btnOpen.Click += delegate { OpenSponsorPage(); };
-            btnRefresh = MakeButton(Loc.T("刷新"), 216, 434, 100, 40, SoftButtonKind.Secondary);
+            btnRefresh = MakeButton(Loc.T("刷新"), englishLayout ? 228 : 216, bottom, englishLayout ? 110 : 100, 40, SoftButtonKind.Secondary);
             btnRefresh.Click += delegate { BeginRefresh(); };
-            btnClose = MakeButton(Loc.T("关闭"), 326, 434, 100, 40, SoftButtonKind.Secondary);
+            btnClose = MakeButton(Loc.T("关闭"), englishLayout ? w - 146 : 326, bottom, englishLayout ? 110 : 100, 40, SoftButtonKind.Secondary);
             btnClose.Click += delegate { Close(); };
 
-            lblFooter = MakeLabel(Loc.T("昵称来自爱发电公开名单，并合并同目录 鸣谢名单.txt"), 24, 486, 412, 30, 8F, FontStyle.Regular, ContentAlignment.MiddleCenter);
+            lblFooter = MakeLabel(Loc.T("昵称来自爱发电公开名单，并合并同目录 鸣谢名单.txt"), 24, h - 42, w - 48, 30, 8F, FontStyle.Regular, ContentAlignment.MiddleCenter);
 
             Controls.AddRange(new Control[]
             {
@@ -162,7 +168,7 @@ namespace MemOpt
             if (backdrop != null) g.DrawImageUnscaled(backdrop, 0, 0);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float u = UiScale.Factor;
-            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 84f, 412f, 334f), 18f * u, pal, false);
+            SurfacePainter.DrawCard(g, UiScale.RectF(24f, 84f, (englishLayout ? 580 : 460) - 48f, englishLayout ? 342f : 334f), 18f * u, pal, false);
         }
 
         private void BeginRefresh()
@@ -275,7 +281,7 @@ namespace MemOpt
             Font = new Font(FontName, 9F, FontStyle.Regular, GraphicsUnit.Point);
             BackColor = Color.FromArgb(255, pal.CardFill.R, pal.CardFill.G, pal.CardFill.B);
             int textWidth = TextRenderer.MeasureText(this.text, Font).Width;
-            int maxTextWidth = UiScale.S(320);
+            int maxTextWidth = UiScale.S(400);
             if (textWidth > maxTextWidth) textWidth = maxTextWidth;
             Size = new Size(textWidth + UiScale.S(24), UiScale.S(30));
         }

@@ -14,108 +14,149 @@ namespace MemOpt
     {
         private readonly TrayAppContext ctx;
         private ThemePalette pal;
-        private readonly Panel scroll;
-        private readonly Panel content;
-        private readonly Timer scrollTimer;
+        private Panel scroll;
+        private Panel content;
+        private Timer scrollTimer;
         private float scrollOffset;
         private float scrollTarget;
-        private readonly Label lblStatus;
-        private readonly TextBox txtExclusions;
-        private readonly SoftCheckBox chkGuardIdle;
-        private readonly SoftNumeric numIdle;
-        private readonly SoftCheckBox chkGuardFs;
-        private readonly SoftCheckBox chkPause;
-        private readonly SoftCheckBox chkLowEnabled;
-        private readonly SoftNumeric numLowPct;
-        private readonly SoftNumeric numLowSustain;
-        private readonly SoftNumeric numLowCooldown;
-        private readonly SoftCheckBox chkDaily;
-        private readonly TextBox txtTime;
-        private readonly SoftCheckBox chkLock;
-        private readonly SoftCheckBox chkWake;
-        private readonly ComboBox cmbPolicy;
-        private readonly SoftNumeric numNotifyMB;
-        private readonly SoftCheckBox chkHighContrast;
-        private readonly TextBox txtRepo;
-        private readonly SoftCheckBox chkUpdateStartup;
-        private readonly Label lblUpdate;
-        private readonly TextBox txtLog;
-        private readonly Label lblPreset;
+        private Label lblStatus;
+        private TextBox txtExclusions;
+        private SoftCheckBox chkGuardIdle;
+        private SoftNumeric numIdle;
+        private SoftCheckBox chkGuardFs;
+        private SoftCheckBox chkPause;
+        private SoftCheckBox chkLowEnabled;
+        private SoftNumeric numLowPct;
+        private SoftNumeric numLowSustain;
+        private SoftNumeric numLowCooldown;
+        private SoftCheckBox chkDaily;
+        private TextBox txtTime;
+        private SoftCheckBox chkLock;
+        private SoftCheckBox chkWake;
+        private ComboBox cmbPolicy;
+        private SoftNumeric numNotifyMB;
+        private SoftCheckBox chkHighContrast;
+        private TextBox txtRepo;
+        private SoftCheckBox chkUpdateStartup;
+        private Label lblUpdate;
+        private TextBox txtLog;
+        private Label lblPreset;
         private readonly SoftButton[] presetButtons = new SoftButton[4];
-        private readonly SoftCheckBox chkHotkeys;
-        private readonly TextBox txtHotkeyOptimize;
-        private readonly TextBox txtHotkeyPause;
-        private readonly SoftCheckBox chkQuiet;
-        private readonly SoftNumeric numQuietStartH;
-        private readonly SoftNumeric numQuietStartM;
-        private readonly SoftNumeric numQuietEndH;
-        private readonly SoftNumeric numQuietEndM;
-        private readonly TextBox txtRules;
-        private readonly SoftCheckBox chkForeground;
-        private readonly ComboBox cmbCustomPresets;
-        private readonly TextBox txtPresetName;
-        private readonly SoftButton btnApplyCustom;
-        private readonly SoftButton btnDeleteCustom;
-        private readonly SoftButton btnSaveCustom;
+        private SoftCheckBox chkHotkeys;
+        private TextBox txtHotkeyOptimize;
+        private TextBox txtHotkeyPause;
+        private SoftCheckBox chkQuiet;
+        private SoftNumeric numQuietStartH;
+        private SoftNumeric numQuietStartM;
+        private SoftNumeric numQuietEndH;
+        private SoftNumeric numQuietEndM;
+        private TextBox txtRules;
+        private SoftCheckBox chkForeground;
+        private ComboBox cmbCustomPresets;
+        private TextBox txtPresetName;
+        private SoftButton btnApplyCustom;
+        private SoftButton btnDeleteCustom;
+        private SoftButton btnSaveCustom;
+        private bool uiBuilt;
+        private bool englishLayout;
+        private bool filterRegistered;
+        private int uiCardWidth;
 
         public AdvancedForm(TrayAppContext context)
         {
             ctx = context;
-            pal = ThemePalette.ForSettings(ctx.Settings);
             Text = "MemOpt · 高级与维护";
-            ClientSize = Sz(720, 680);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
+            ShowInTaskbar = true;
+            try { Icon = AppIcon.Get(); } catch { }
+            BuildUi();
+            RefreshControls();
+            RefreshLanguage();
+        }
+
+        private void BuildUi()
+        {
+            if (uiBuilt)
+            {
+                Control[] old = new Control[Controls.Count];
+                Controls.CopyTo(old, 0);
+                Controls.Clear();
+                for (int i = 0; i < old.Length; i++) old[i].Dispose();
+                if (scrollTimer != null)
+                {
+                    scrollTimer.Stop();
+                    scrollTimer.Dispose();
+                    scrollTimer = null;
+                }
+                scroll = null;
+                content = null;
+            }
+
+            pal = ThemePalette.ForSettings(ctx.Settings);
+            bool en = Loc.English;
+            englishLayout = en;
+            int w = en ? 1080 : 720;
+            int h = en ? 720 : 680;
+            int cw = en ? 1024 : 664;
+            int inner = cw - 32;
+            uiCardWidth = cw;
+            ClientSize = Sz(w, h);
             BackColor = pal.BackgroundBottom;
             ForeColor = pal.TextPrimary;
             Font = UIFont(9F, FontStyle.Regular);
-            try { Icon = AppIcon.Get(); } catch { }
+            scrollOffset = 0f;
+            scrollTarget = 0f;
 
             Label title = Lbl(this, "高级与维护", 24, 12, 320, 30, 15F, FontStyle.Bold, pal.TextPrimary);
-            Label sub = Lbl(this, "预设、排除规则、保护策略与诊断工具。修改后点击左下角“应用”保存。", 24, 44, 650, 20, 8.5F, FontStyle.Regular, pal.TextSecondary);
+            Label sub = Lbl(this, "预设、排除规则、保护策略与诊断工具。修改后点击左下角“应用”保存。", 24, 44, en ? 1000 : 650, 20, 8.5F, FontStyle.Regular, pal.TextSecondary);
 
             // 使用自定义的平滑滚动：WinForms 自带的 AutoScroll 在卡片和透明标签很多时，
             // 连续滚轮会触发大量窗口重绘和重排造成卡顿；这里只移动一个内容面板并按帧节流重绘。
             scroll = new Panel();
             scroll.Location = P(0, 70);
-            scroll.Size = Sz(720, 546);
+            scroll.Size = Sz(w, h - 134);
             scroll.AutoScroll = false;
             scroll.BackColor = pal.BackgroundBottom;
             scroll.Paint += PaintScrollBar;
             content = new Panel();
             content.Location = new Point(0, 0);
-            content.Size = Sz(720, 2200);
+            content.Size = Sz(w, 2248);
             content.BackColor = pal.BackgroundBottom;
             scroll.Controls.Add(content);
             Controls.Add(scroll);
             scrollTimer = new Timer();
             scrollTimer.Interval = 15;
             scrollTimer.Tick += delegate { OnScrollTick(); };
-            Application.AddMessageFilter(this);
+            if (!filterRegistered)
+            {
+                Application.AddMessageFilter(this);
+                filterRegistered = true;
+            }
 
             // 1. 优化预设
-            Panel c1 = Card(20, 8, 664, 126);
+            Panel c1 = Card(20, 8, cw, 126);
             SectionTitle(c1, "优化预设", "一键切换策略；只修改阈值/间隔/最小工作集，不覆盖排除列表和外观。");
-            lblPreset = Lbl(c1, "", 460, 8, 190, 24, 8.5F, FontStyle.Regular, pal.TextSecondary);
+            lblPreset = Lbl(c1, "", en ? cw - 16 - 230 : 460, 8, en ? 230 : 190, 24, 8.5F, FontStyle.Regular, pal.TextSecondary);
             lblPreset.TextAlign = ContentAlignment.MiddleRight;
             string[] names = new string[] { "均衡", "游戏", "办公", "低内存" };
             OptimizationPreset[] presets = new OptimizationPreset[] { OptimizationPreset.Balanced, OptimizationPreset.Gaming, OptimizationPreset.Work, OptimizationPreset.LowMemory };
             for (int i = 0; i < 4; i++)
             {
-                presetButtons[i] = Btn(c1, names[i], 16 + i * 160, 56, 144, 38, SoftButtonKind.Secondary);
+                presetButtons[i] = Btn(c1, names[i], en ? 16 + i * 248 : 16 + i * 160, 56, en ? 220 : 144, 38, SoftButtonKind.Secondary);
                 OptimizationPreset p = presets[i];
                 presetButtons[i].Click += delegate { ApplyPresetAndSave(p); };
             }
 
             // 2. 进程排除列表
-            Panel c2 = Card(20, 146, 664, 140);
+            Panel c2 = Card(20, 366, cw, 140);
             SectionTitle(c2, "进程排除列表", "进程名用分号或换行分隔，例如 chrome;game.exe；无需写 .exe，重复项会自动清理。");
             txtExclusions = new TextBox();
             txtExclusions.Multiline = true;
             txtExclusions.ScrollBars = ScrollBars.Vertical;
             txtExclusions.Location = P(16, 62);
-            txtExclusions.Size = Sz(632, 62);
+            txtExclusions.Size = Sz(inner, 62);
             txtExclusions.BackColor = pal.FieldFill;
             txtExclusions.ForeColor = pal.TextPrimary;
             txtExclusions.BorderStyle = BorderStyle.FixedSingle;
@@ -123,28 +164,28 @@ namespace MemOpt
             c2.Controls.Add(txtExclusions);
 
             // 3. 活动保护与低内存保护
-            Panel c3 = Card(20, 298, 664, 252);
+            Panel c3 = Card(20, 524, cw, 252);
             SectionTitle(c3, "活动保护与低内存保护", "避免在游戏、全屏演示或用户正在操作时自动优化；手动优化不受影响。");
-            chkGuardIdle = Chk(c3, "用户正在操作时延迟自动优化，空闲达到", 16, 58, 360);
-            numIdle = Num(c3, 384, 54, 76, 0, 86400, 60);
-            Lbl(c3, "秒（0 关闭）", 470, 58, 170, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            chkGuardFs = Chk(c3, "检测到全屏游戏、视频全屏或演示模式时暂停自动优化", 16, 92, 610);
-            chkPause = Chk(c3, "暂停所有后台自动优化（手动优化、锁屏/唤醒与每日计划仍可用）", 16, 126, 630);
-            Label l2 = Lbl(c3, "持续低内存保护", 16, 164, 180, 22, 9F, FontStyle.Bold, pal.TextPrimary);
-            chkLowEnabled = Chk(c3, "内存占用持续超过", 16, 196, 150);
-            numLowPct = Num(c3, 164, 192, 70, 50, 99, 90);
-            Lbl(c3, "% 达", 242, 196, 46, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            numLowSustain = Num(c3, 292, 192, 72, 5, 3600, 60);
-            Lbl(c3, "秒后优化，冷却", 372, 196, 100, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            numLowCooldown = Num(c3, 486, 192, 72, 1, 1440, 30);
-            Lbl(c3, "分钟", 566, 196, 60, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            chkGuardIdle = Chk(c3, "用户正在操作时延迟自动优化，空闲达到", 16, 58, en ? 570 : 360);
+            numIdle = Num(c3, en ? 604 : 384, 54, 76, 0, 86400, 60);
+            Lbl(c3, "秒（0 关闭）", en ? 690 : 470, 58, en ? 140 : 170, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            chkGuardFs = Chk(c3, "检测到全屏游戏、视频全屏或演示模式时暂停自动优化", 16, 92, en ? inner : 610);
+            chkPause = Chk(c3, "暂停所有后台自动优化（手动优化、锁屏/唤醒与每日计划仍可用）", 16, 126, en ? inner : 630);
+            Label l2 = Lbl(c3, "持续低内存保护", 16, 164, en ? 220 : 180, 22, 9F, FontStyle.Bold, pal.TextPrimary);
+            chkLowEnabled = Chk(c3, "内存占用持续超过", 16, 196, en ? 270 : 150);
+            numLowPct = Num(c3, en ? 296 : 164, 192, 70, 50, 99, 90);
+            Lbl(c3, "% 达", en ? 374 : 242, 196, en ? 44 : 46, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            numLowSustain = Num(c3, en ? 430 : 292, 192, 72, 5, 3600, 60);
+            Lbl(c3, "秒后优化，冷却", en ? 510 : 372, 196, en ? 170 : 100, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            numLowCooldown = Num(c3, en ? 692 : 486, 192, 72, 1, 1440, 30);
+            Lbl(c3, "分钟", en ? 772 : 566, 196, 60, 24, 9F, FontStyle.Regular, pal.TextSecondary);
 
             // 4. 定时计划
-            Panel c4 = Card(20, 562, 664, 154);
+            Panel c4 = Card(20, 794, cw, 154);
             SectionTitle(c4, "定时计划与场景触发", "计划任务和场景触发属于自动优化；暂停后仍会按这些规则执行。");
-            chkDaily = Chk(c4, "每日定时优化，时间 (24 小时制 HH:mm)", 16, 58, 340);
+            chkDaily = Chk(c4, "每日定时优化，时间 (24 小时制 HH:mm)", 16, 58, en ? 540 : 340);
             txtTime = new TextBox();
-            txtTime.Location = P(360, 54);
+            txtTime.Location = P(en ? 560 : 360, 54);
             txtTime.Size = Sz(84, 28);
             txtTime.TextAlign = HorizontalAlignment.Center;
             txtTime.BackColor = pal.FieldFill;
@@ -152,59 +193,59 @@ namespace MemOpt
             txtTime.BorderStyle = BorderStyle.FixedSingle;
             txtTime.Font = UIFont(9F, FontStyle.Regular);
             c4.Controls.Add(txtTime);
-            chkLock = Chk(c4, "锁屏时触发一次优化", 16, 92, 260);
-            chkWake = Chk(c4, "解锁或从睡眠唤醒后触发一次优化", 300, 92, 330);
+            chkLock = Chk(c4, "锁屏时触发一次优化", 16, 92, en ? 430 : 260);
+            chkWake = Chk(c4, "解锁或从睡眠唤醒后触发一次优化", en ? 470 : 300, 92, en ? 480 : 330);
 
             // 5. 通知
-            Panel c5 = Card(20, 728, 664, 112);
+            Panel c5 = Card(20, 1144, cw, 112);
             SectionTitle(c5, "结果通知", "控制托盘气泡提示；任何策略下都不会弹出全屏窗口。");
             cmbPolicy = new ComboBox();
             cmbPolicy.DropDownStyle = ComboBoxStyle.DropDownList;
             cmbPolicy.Location = P(16, 60);
-            cmbPolicy.Size = Sz(220, 28);
+            cmbPolicy.Size = Sz(en ? 300 : 220, 28);
             cmbPolicy.BackColor = pal.FieldFill;
             cmbPolicy.ForeColor = pal.TextPrimary;
             cmbPolicy.Font = UIFont(9F, FontStyle.Regular);
             cmbPolicy.Items.AddRange(new object[] { "关闭通知", "仅错误", "重要结果（推荐）", "全部结果" });
             c5.Controls.Add(cmbPolicy);
-            Lbl(c5, "自动优化释放达到", 252, 62, 150, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            numNotifyMB = Num(c5, 400, 58, 90, 1, 102400, 128);
-            Lbl(c5, "MB 时通知", 500, 62, 120, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            Lbl(c5, "自动优化释放达到", en ? 332 : 252, 62, en ? 250 : 150, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            numNotifyMB = Num(c5, en ? 592 : 400, 58, 90, 1, 102400, 128);
+            Lbl(c5, "MB 时通知", en ? 694 : 500, 62, en ? 200 : 120, 24, 9F, FontStyle.Regular, pal.TextSecondary);
 
             // 6. 外观辅助、更新与系统
-            Panel c6 = Card(20, 852, 664, 226);
-            SectionTitle(c6, "外观辅助、更新与系统", "更新检查只读取 GitHub Releases 最新 tag 并提示，不会自动下载或执行任何文件。");
-            chkHighContrast = Chk(c6, "跟随 Windows 高对比度主题（开启系统高对比度时自动切换为高对比配色）", 16, 56, 630);
-            Lbl(c6, "GitHub 仓库（owner/repo 或 Releases 链接）", 16, 90, 330, 22, 9F, FontStyle.Regular, pal.TextSecondary);
+            Panel c6 = Card(20, 1274, cw, 226);
+            SectionTitle(c6, "外观辅助、更新与系统", "检查更新只读取 GitHub Releases 最新 tag 并提示，不会自动下载或执行任何文件。");
+            chkHighContrast = Chk(c6, "跟随 Windows 高对比度主题（开启系统高对比度时自动切换为高对比配色）", 16, 56, en ? inner : 630);
+            Lbl(c6, "GitHub 仓库（owner/repo 或 Releases 链接）", 16, 90, en ? inner : 330, 22, 9F, FontStyle.Regular, pal.TextSecondary);
             txtRepo = new TextBox();
             txtRepo.Location = P(16, 116);
-            txtRepo.Size = Sz(410, 28);
+            txtRepo.Size = Sz(en ? 640 : 410, 28);
             txtRepo.BackColor = pal.FieldFill;
             txtRepo.ForeColor = pal.TextPrimary;
             txtRepo.BorderStyle = BorderStyle.FixedSingle;
             txtRepo.Font = UIFont(9F, FontStyle.Regular);
             c6.Controls.Add(txtRepo);
-            chkUpdateStartup = Chk(c6, "启动后静默检查更新（仅在有新版本时气泡提示）", 16, 154, 620);
+            chkUpdateStartup = Chk(c6, "启动后静默检查更新（仅在有新版本时气泡提示）", 16, 154, en ? inner : 620);
             SoftButton btnCheckUpdate = Btn(c6, "检查更新", 16, 184, 112, 34, SoftButtonKind.Secondary);
-            lblUpdate = Lbl(c6, "填写仓库后可检查更新", 140, 184, 508, 34, 8.5F, FontStyle.Regular, pal.TextSecondary);
+            lblUpdate = Lbl(c6, "填写仓库后可检查更新", 140, 184, en ? inner - 124 : 508, 34, 8.5F, FontStyle.Regular, pal.TextSecondary);
             btnCheckUpdate.Click += delegate { CheckUpdate(); };
 
             // 7. 维护
-            Panel c7 = Card(20, 1090, 664, 290);
+            Panel c7 = Card(20, 1518, cw, 290);
             SectionTitle(c7, "系统维护与故障诊断", "配置备份/恢复只作用于 MemOptSetting.ini；诊断报告不包含进程命令行、用户名或排除列表之外的路径。");
-            SoftButton btnSelfTest = Btn(c7, "一键自检", 16, 56, 112, 34, SoftButtonKind.Secondary);
-            SoftButton btnRepair = Btn(c7, "修复配置", 140, 56, 112, 34, SoftButtonKind.Secondary);
-            SoftButton btnExportDiag = Btn(c7, "导出诊断报告", 264, 56, 124, 34, SoftButtonKind.Secondary);
-            SoftButton btnBackup = Btn(c7, "备份配置", 16, 98, 112, 34, SoftButtonKind.Secondary);
-            SoftButton btnRestore = Btn(c7, "恢复配置", 140, 98, 112, 34, SoftButtonKind.Secondary);
-            SoftButton btnOpenData = Btn(c7, "打开数据目录", 264, 98, 124, 34, SoftButtonKind.Secondary);
-            SoftButton btnAdvice = Btn(c7, "采用推荐策略", 16, 140, 132, 34, SoftButtonKind.Secondary);
+            SoftButton btnSelfTest = Btn(c7, "一键自检", 16, 56, en ? 128 : 112, 34, SoftButtonKind.Secondary);
+            SoftButton btnRepair = Btn(c7, "修复配置", en ? 156 : 140, 56, en ? 128 : 112, 34, SoftButtonKind.Secondary);
+            SoftButton btnExportDiag = Btn(c7, "导出诊断报告", en ? 296 : 264, 56, en ? 172 : 124, 34, SoftButtonKind.Secondary);
+            SoftButton btnBackup = Btn(c7, "备份配置", 16, 98, en ? 128 : 112, 34, SoftButtonKind.Secondary);
+            SoftButton btnRestore = Btn(c7, "恢复配置", en ? 156 : 140, 98, en ? 128 : 112, 34, SoftButtonKind.Secondary);
+            SoftButton btnOpenData = Btn(c7, "打开数据目录", en ? 296 : 264, 98, en ? 172 : 124, 34, SoftButtonKind.Secondary);
+            SoftButton btnAdvice = Btn(c7, "采用推荐策略", 16, 140, en ? 184 : 132, 34, SoftButtonKind.Secondary);
             txtLog = new TextBox();
             txtLog.Multiline = true;
             txtLog.ReadOnly = true;
             txtLog.ScrollBars = ScrollBars.Vertical;
             txtLog.Location = P(16, 186);
-            txtLog.Size = Sz(632, 88);
+            txtLog.Size = Sz(inner, 88);
             txtLog.BackColor = pal.CardFillAlt;
             txtLog.ForeColor = pal.TextPrimary;
             txtLog.BorderStyle = BorderStyle.FixedSingle;
@@ -220,71 +261,71 @@ namespace MemOpt
             btnAdvice.Click += delegate { ApplyAdvice(); };
 
             // 8. 全局快捷键
-            Panel c8 = Card(20, 1396, 664, 160);
+            Panel c8 = Card(20, 1826, cw, 160);
             SectionTitle(c8, "全局快捷键", "全局快捷键在所有窗口中都有效，无需打开主界面。");
-            chkHotkeys = Chk(c8, "启用全局快捷键", 16, 58, 300);
-            Lbl(c8, "立即优化快捷键", 16, 94, 130, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            txtHotkeyOptimize = Txt(c8, 150, 90, 130, 28);
-            Lbl(c8, "暂停 / 恢复快捷键", 300, 94, 140, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            txtHotkeyPause = Txt(c8, 446, 90, 130, 28);
-            Lbl(c8, "示例：Ctrl+Alt+O；至少包含 Ctrl / Alt / Shift / Win 中的一个", 16, 126, 632, 22, 8F, FontStyle.Regular, pal.TextSecondary);
+            chkHotkeys = Chk(c8, "启用全局快捷键", 16, 58, en ? 400 : 300);
+            Lbl(c8, "立即优化快捷键", 16, 94, en ? 170 : 130, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            txtHotkeyOptimize = Txt(c8, en ? 192 : 150, 90, 130, 28);
+            Lbl(c8, "暂停 / 恢复快捷键", en ? 360 : 300, 94, en ? 180 : 140, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            txtHotkeyPause = Txt(c8, en ? 548 : 446, 90, 130, 28);
+            Lbl(c8, "示例：Ctrl+Alt+O；至少包含 Ctrl / Alt / Shift / Win 中的一个", 16, 126, en ? inner : 632, 22, 8F, FontStyle.Regular, pal.TextSecondary);
 
             // 9. 夜间免打扰
-            Panel c9 = Card(20, 1570, 664, 160);
+            Panel c9 = Card(20, 966, cw, 160);
             SectionTitle(c9, "夜间免打扰", "启用夜间免打扰（自动优化和气泡通知暂停，手动优化不受影响）");
-            chkQuiet = Chk(c9, "启用夜间免打扰（自动优化和气泡通知暂停，手动优化不受影响）", 16, 58, 630);
-            Lbl(c9, "开始时间", 16, 96, 70, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            numQuietStartH = Num(c9, 92, 92, 64, 0, 23, 23);
-            Lbl(c9, ":", 160, 96, 14, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            numQuietStartM = Num(c9, 176, 92, 64, 0, 59, 0);
-            Lbl(c9, "结束时间", 272, 96, 70, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            numQuietEndH = Num(c9, 348, 92, 64, 0, 23, 7);
-            Lbl(c9, ":", 416, 96, 14, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            numQuietEndM = Num(c9, 432, 92, 64, 0, 59, 0);
-            Lbl(c9, "时间格式 HH:mm，例如 23:00 到 07:00，可以跨午夜。", 16, 128, 632, 22, 8F, FontStyle.Regular, pal.TextSecondary);
+            chkQuiet = Chk(c9, "启用夜间免打扰（自动优化和气泡通知暂停，手动优化不受影响）", 16, 58, en ? inner : 630);
+            Lbl(c9, "开始时间", 16, 96, en ? 110 : 70, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            numQuietStartH = Num(c9, en ? 132 : 92, 92, 64, 0, 23, 23);
+            Lbl(c9, ":", en ? 200 : 160, 96, 14, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            numQuietStartM = Num(c9, en ? 216 : 176, 92, 64, 0, 59, 0);
+            Lbl(c9, "结束时间", en ? 330 : 272, 96, en ? 110 : 70, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            numQuietEndH = Num(c9, en ? 448 : 348, 92, 64, 0, 23, 7);
+            Lbl(c9, ":", en ? 516 : 416, 96, 14, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            numQuietEndM = Num(c9, en ? 532 : 432, 92, 64, 0, 59, 0);
+            Lbl(c9, "时间格式 HH:mm，例如 23:00 到 07:00，可以跨午夜。", 16, 128, en ? inner : 632, 22, 8F, FontStyle.Regular, pal.TextSecondary);
 
             // 10. 精细进程规则与前台保护
-            Panel c10 = Card(20, 1744, 664, 224);
+            Panel c10 = Card(20, 2004, cw, 224);
             SectionTitle(c10, "精细流程规则", "更细粒度进程策略（每行：进程名|模式|阈值MB）");
             Lbl(c10, "模式：exclude = 始终跳过；threshold = 单独阈值；always = 始终按阈值处理。阈值 MB 仅对非 exclude 模式生效。",
-                16, 54, 632, 22, 8F, FontStyle.Regular, pal.TextSecondary);
-            txtRules = Txt(c10, 16, 78, 632, 96);
+                16, 54, en ? inner : 632, 22, 8F, FontStyle.Regular, pal.TextSecondary);
+            txtRules = Txt(c10, 16, 78, inner, 96);
             txtRules.Multiline = true;
             txtRules.ScrollBars = ScrollBars.Vertical;
             txtRules.Font = UIFont(8.5F, FontStyle.Regular);
-            chkForeground = Chk(c10, "自动优化时跳过当前前台进程（手动优化不受影响）", 16, 184, 630);
+            chkForeground = Chk(c10, "自动优化时跳过当前前台进程（手动优化不受影响）", 16, 184, en ? inner : 630);
 
             // 11. 自定义优化预设
-            Panel c11 = Card(20, 1982, 664, 196);
+            Panel c11 = Card(20, 152, cw, 196);
             SectionTitle(c11, "自定义预设", "从当前设置读取，或直接在下方选择已保存预设。");
-            Lbl(c11, "选择要应用的预设", 16, 60, 130, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            Lbl(c11, "选择要应用的预设", 16, 60, en ? 150 : 130, 24, 9F, FontStyle.Regular, pal.TextSecondary);
             cmbCustomPresets = new ComboBox();
             cmbCustomPresets.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbCustomPresets.Location = P(150, 56);
-            cmbCustomPresets.Size = Sz(280, 28);
+            cmbCustomPresets.Location = P(en ? 174 : 150, 56);
+            cmbCustomPresets.Size = Sz(en ? 360 : 280, 28);
             cmbCustomPresets.BackColor = pal.FieldFill;
             cmbCustomPresets.ForeColor = pal.TextPrimary;
             cmbCustomPresets.Font = UIFont(9F, FontStyle.Regular);
             c11.Controls.Add(cmbCustomPresets);
-            btnApplyCustom = Btn(c11, "应用预设", 446, 54, 96, 34, SoftButtonKind.Secondary);
-            btnDeleteCustom = Btn(c11, "删除预设", 550, 54, 96, 34, SoftButtonKind.Secondary);
+            btnApplyCustom = Btn(c11, "应用预设", en ? 552 : 446, 54, en ? 130 : 96, 34, SoftButtonKind.Secondary);
+            btnDeleteCustom = Btn(c11, "删除预设", en ? 694 : 550, 54, en ? 130 : 96, 34, SoftButtonKind.Secondary);
             btnApplyCustom.Click += delegate { ApplyCustomPresetAndSave(); };
             btnDeleteCustom.Click += delegate { DeleteCustomPreset(); };
-            Lbl(c11, "预设名称", 16, 104, 100, 24, 9F, FontStyle.Regular, pal.TextSecondary);
-            txtPresetName = Txt(c11, 120, 100, 260, 28);
-            btnSaveCustom = Btn(c11, "保存预设", 390, 98, 110, 34, SoftButtonKind.Secondary);
+            Lbl(c11, "预设名称", 16, 104, en ? 150 : 100, 24, 9F, FontStyle.Regular, pal.TextSecondary);
+            txtPresetName = Txt(c11, en ? 174 : 120, 100, en ? 360 : 260, 28);
+            btnSaveCustom = Btn(c11, "保存预设", en ? 552 : 390, 98, en ? 130 : 110, 34, SoftButtonKind.Secondary);
             btnSaveCustom.Click += delegate { SaveCustomPreset(); };
-            Lbl(c11, "预设名称不能为空，也不能包含 | ; = 字符。", 16, 146, 632, 22, 8F, FontStyle.Regular, pal.TextSecondary);
+            Lbl(c11, "预设名称不能为空，也不能包含 | ; = 字符。", 16, 146, inner, 22, 8F, FontStyle.Regular, pal.TextSecondary);
 
             // 固定底栏
-            SoftButton btnApply = Btn(this, "应用", 24, 628, 120, 40, SoftButtonKind.Primary);
+            int bottomY = h - 52;
+            SoftButton btnApply = Btn(this, "应用", 24, bottomY, 120, 40, SoftButtonKind.Primary);
             btnApply.Click += delegate { ApplyAll(); };
-            lblStatus = Lbl(this, "所有修改需点击“应用”后生效", 160, 632, 380, 34, 8.5F, FontStyle.Regular, pal.TextSecondary);
-            SoftButton btnClose = Btn(this, "关闭", 584, 628, 112, 40, SoftButtonKind.Secondary);
+            lblStatus = Lbl(this, "所有修改需点击“应用”后生效", 160, bottomY + 4, en ? 760 : 380, 34, 8.5F, FontStyle.Regular, pal.TextSecondary);
+            SoftButton btnClose = Btn(this, "关闭", w - 136, bottomY, 112, 40, SoftButtonKind.Secondary);
             btnClose.Click += delegate { Close(); };
 
-            RefreshControls();
-            RefreshLanguage();
+            uiBuilt = true;
         }
 
         private static Point P(int x, int y) { return new Point(UiScale.S(x), UiScale.S(y)); }
@@ -396,8 +437,9 @@ namespace MemOpt
 
         private void SectionTitle(Panel card, string title, string desc)
         {
-            Lbl(card, title, 16, 8, 430, 24, 10F, FontStyle.Bold, pal.TextPrimary);
-            Lbl(card, desc, 16, 32, 636, 22, 8F, FontStyle.Regular, pal.TextSecondary);
+            int inner = Math.Max(200, uiCardWidth - 32);
+            Lbl(card, title, 16, 8, inner, 24, 10F, FontStyle.Bold, pal.TextPrimary);
+            Lbl(card, desc, 16, 32, inner, 22, 8F, FontStyle.Regular, pal.TextSecondary);
         }
 
         private Label Lbl(Control parent, string text, int x, int y, int w, int h, float size, FontStyle style, Color color)
@@ -411,6 +453,7 @@ namespace MemOpt
             l.Font = UIFont(size, style);
             l.TextAlign = ContentAlignment.MiddleLeft;
             l.AutoEllipsis = true;
+            l.UseMnemonic = false;
             parent.Controls.Add(l);
             return l;
         }
@@ -541,7 +584,19 @@ namespace MemOpt
         // 多语言切换后刷新本窗口：重译静态文案、组合框与预设状态；不丢弃尚未应用的编辑内容。
         public void RefreshLanguage()
         {
-            if (IsDisposed) return;
+            if (IsDisposed || !uiBuilt) return;
+            if (englishLayout != Loc.English)
+            {
+                UiDraft draft = CaptureDraft();
+                float oldOffset = scrollOffset;
+                float oldTarget = scrollTarget;
+                BuildUi();
+                RefreshControls();
+                RestoreDraft(draft);
+                scrollOffset = Math.Max(0f, Math.Min(oldOffset, MaxScroll));
+                scrollTarget = Math.Max(0f, Math.Min(oldTarget, MaxScroll));
+                content.Top = -(int)Math.Round(scrollOffset);
+            }
             Loc.Apply(this);
             Text = Loc.T("MemOpt · 高级与维护");
             int policyIndex = cmbPolicy.SelectedIndex;
@@ -568,6 +623,118 @@ namespace MemOpt
             bool customActive = !string.IsNullOrEmpty(st.ActiveCustomPreset);
             lblPreset.Text = Loc.T("当前预设：") + (customActive ? st.ActiveCustomPreset : Settings.PresetLabel(st.Preset));
             Invalidate(true);
+        }
+
+        private sealed class UiDraft
+        {
+            public string Exclusions;
+            public string Time;
+            public string Repo;
+            public string HotkeyOptimize;
+            public string HotkeyPause;
+            public string Rules;
+            public string PresetName;
+            public string CustomPreset;
+            public string Status;
+            public bool GuardIdle;
+            public bool GuardFs;
+            public bool Pause;
+            public bool LowEnabled;
+            public bool Daily;
+            public bool Lock;
+            public bool Wake;
+            public bool HighContrast;
+            public bool UpdateStartup;
+            public bool Hotkeys;
+            public bool Quiet;
+            public bool Foreground;
+            public int Idle;
+            public int LowPct;
+            public int LowSustain;
+            public int LowCooldown;
+            public int PolicyIndex;
+            public int NotifyMB;
+            public int QuietStartH;
+            public int QuietStartM;
+            public int QuietEndH;
+            public int QuietEndM;
+        }
+
+        private UiDraft CaptureDraft()
+        {
+            UiDraft d = new UiDraft();
+            d.Exclusions = txtExclusions.Text;
+            d.Time = txtTime.Text;
+            d.Repo = txtRepo.Text;
+            d.HotkeyOptimize = txtHotkeyOptimize.Text;
+            d.HotkeyPause = txtHotkeyPause.Text;
+            d.Rules = txtRules.Text;
+            d.PresetName = txtPresetName.Text;
+            d.CustomPreset = cmbCustomPresets.SelectedItem as string;
+            d.Status = lblStatus.Text;
+            d.GuardIdle = chkGuardIdle.Checked;
+            d.GuardFs = chkGuardFs.Checked;
+            d.Pause = chkPause.Checked;
+            d.LowEnabled = chkLowEnabled.Checked;
+            d.Daily = chkDaily.Checked;
+            d.Lock = chkLock.Checked;
+            d.Wake = chkWake.Checked;
+            d.HighContrast = chkHighContrast.Checked;
+            d.UpdateStartup = chkUpdateStartup.Checked;
+            d.Hotkeys = chkHotkeys.Checked;
+            d.Quiet = chkQuiet.Checked;
+            d.Foreground = chkForeground.Checked;
+            d.Idle = numIdle.Value;
+            d.LowPct = numLowPct.Value;
+            d.LowSustain = numLowSustain.Value;
+            d.LowCooldown = numLowCooldown.Value;
+            d.PolicyIndex = cmbPolicy.SelectedIndex;
+            d.NotifyMB = numNotifyMB.Value;
+            d.QuietStartH = numQuietStartH.Value;
+            d.QuietStartM = numQuietStartM.Value;
+            d.QuietEndH = numQuietEndH.Value;
+            d.QuietEndM = numQuietEndM.Value;
+            return d;
+        }
+
+        private void RestoreDraft(UiDraft d)
+        {
+            if (d == null) return;
+            txtExclusions.Text = d.Exclusions;
+            txtTime.Text = d.Time;
+            txtRepo.Text = d.Repo;
+            txtHotkeyOptimize.Text = d.HotkeyOptimize;
+            txtHotkeyPause.Text = d.HotkeyPause;
+            txtRules.Text = d.Rules;
+            txtPresetName.Text = d.PresetName;
+            chkGuardIdle.Checked = d.GuardIdle;
+            chkGuardFs.Checked = d.GuardFs;
+            chkPause.Checked = d.Pause;
+            chkLowEnabled.Checked = d.LowEnabled;
+            chkDaily.Checked = d.Daily;
+            chkLock.Checked = d.Lock;
+            chkWake.Checked = d.Wake;
+            chkHighContrast.Checked = d.HighContrast;
+            chkUpdateStartup.Checked = d.UpdateStartup;
+            chkHotkeys.Checked = d.Hotkeys;
+            chkQuiet.Checked = d.Quiet;
+            chkForeground.Checked = d.Foreground;
+            numIdle.Value = d.Idle;
+            numLowPct.Value = d.LowPct;
+            numLowSustain.Value = d.LowSustain;
+            numLowCooldown.Value = d.LowCooldown;
+            cmbPolicy.SelectedIndex = Math.Max(0, Math.Min(3, d.PolicyIndex));
+            numNotifyMB.Value = d.NotifyMB;
+            numQuietStartH.Value = d.QuietStartH;
+            numQuietStartM.Value = d.QuietStartM;
+            numQuietEndH.Value = d.QuietEndH;
+            numQuietEndM.Value = d.QuietEndM;
+            if (!string.IsNullOrEmpty(d.CustomPreset))
+            {
+                int idx = cmbCustomPresets.Items.IndexOf(d.CustomPreset);
+                if (idx >= 0) cmbCustomPresets.SelectedIndex = idx;
+            }
+            if (d.Status != null) lblStatus.Text = d.Status;
         }
 
         private void SetStatus(string text)
@@ -821,11 +988,11 @@ namespace MemOpt
             int warnings = 0;
             for (int i = 0; i < items.Count; i++)
             {
-                sb.AppendLine((items[i].Ok ? "[通过] " : "[警告] ") + items[i].Name + " - " + items[i].Detail);
+                sb.AppendLine((items[i].Ok ? Loc.T("[通过] ") : Loc.T("[警告] ")) + items[i].Name + " - " + items[i].Detail);
                 if (!items[i].Ok) warnings++;
             }
             txtLog.Text = sb.ToString();
-            SetStatus(warnings == 0 ? "自检完成：全部通过" : "自检完成：有 " + warnings + " 项警告");
+            SetStatus(warnings == 0 ? Loc.T("自检完成：全部通过") : Loc.T("自检完成：有 ") + warnings + Loc.T(" 项警告"));
         }
 
         private void RepairConfig()
@@ -833,28 +1000,28 @@ namespace MemOpt
             string msg = Diagnostics.Repair(ctx.Settings);
             RefreshControls();
             RefreshMain();
-            txtLog.Text = msg + Environment.NewLine + "配置位置：" + Settings.FilePath;
-            SetStatus("配置已修复并重新加载");
+            txtLog.Text = msg + Environment.NewLine + Loc.T("配置位置：") + Settings.FilePath;
+            SetStatus(Loc.T("配置已修复并重新加载"));
         }
 
         private void ExportDiag()
         {
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
-                dlg.Title = "导出诊断报告";
-                dlg.Filter = "文本文件 (*.txt)|*.txt";
+                dlg.Title = Loc.T("导出诊断报告");
+                dlg.Filter = Loc.T("文本文件 (*.txt)|*.txt");
                 dlg.FileName = "MemOpt-diagnostic-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".txt";
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
                     File.WriteAllText(dlg.FileName, Diagnostics.BuildReport(ctx.Settings), new UTF8Encoding(false));
-                    txtLog.Text = "诊断报告已导出：" + dlg.FileName;
-                    SetStatus("诊断报告已导出");
+                    txtLog.Text = Loc.T("诊断报告已导出：") + dlg.FileName;
+                    SetStatus(Loc.T("诊断报告已导出"));
                 }
                 catch (Exception ex)
                 {
-                    txtLog.Text = "导出失败：" + ex.Message;
-                    SetStatus("导出失败");
+                    txtLog.Text = Loc.T("导出失败：") + ex.Message;
+                    SetStatus(Loc.T("导出失败"));
                 }
             }
         }
@@ -863,21 +1030,21 @@ namespace MemOpt
         {
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
-                dlg.Title = "备份 MemOpt 配置";
-                dlg.Filter = "MemOpt 配置 (*.ini)|*.ini";
+                dlg.Title = Loc.T("备份 MemOpt 配置");
+                dlg.Filter = Loc.T("MemOpt 配置 (*.ini)|*.ini");
                 dlg.FileName = "MemOptSetting-backup-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".ini";
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
                     ctx.Settings.Save();
                     File.Copy(Settings.FilePath, dlg.FileName, true);
-                    txtLog.Text = "配置已备份到：" + dlg.FileName;
-                    SetStatus("配置已备份");
+                    txtLog.Text = Loc.T("配置已备份到：") + dlg.FileName;
+                    SetStatus(Loc.T("配置已备份"));
                 }
                 catch (Exception ex)
                 {
-                    txtLog.Text = "备份失败：" + ex.Message;
-                    SetStatus("备份失败");
+                    txtLog.Text = Loc.T("备份失败：") + ex.Message;
+                    SetStatus(Loc.T("备份失败"));
                 }
             }
         }
@@ -886,8 +1053,8 @@ namespace MemOpt
         {
             using (OpenFileDialog dlg = new OpenFileDialog())
             {
-                dlg.Title = "选择要恢复的 MemOpt 配置";
-                dlg.Filter = "MemOpt 配置 (*.ini)|*.ini|所有文件 (*.*)|*.*";
+                dlg.Title = Loc.T("选择要恢复的 MemOpt 配置");
+                dlg.Filter = Loc.T("MemOpt 配置 (*.ini)|*.ini|所有文件 (*.*)|*.*");
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
@@ -902,7 +1069,7 @@ namespace MemOpt
                     }
                     if (!looksLikeIni)
                     {
-                        MessageBox.Show(this, "所选文件不是有效的配置文件（未找到 key=value 行）。", "恢复失败", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(this, Loc.T("所选文件不是有效的配置文件（未找到 key=value 行）。"), Loc.T("恢复失败"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
                     File.Copy(dlg.FileName, Settings.FilePath, true);
@@ -910,13 +1077,13 @@ namespace MemOpt
                     RefreshSelfPalette();
                     RefreshControls();
                     RefreshMain();
-                    txtLog.Text = "已从备份恢复配置：" + dlg.FileName + Environment.NewLine + "部分外观更改将在下次打开窗口时完全生效。";
-                    SetStatus("配置已恢复");
+                    txtLog.Text = Loc.T("已从备份恢复配置：") + dlg.FileName + Environment.NewLine + Loc.T("部分外观更改将在下次打开窗口时完全生效。");
+                    SetStatus(Loc.T("配置已恢复"));
                 }
                 catch (Exception ex)
                 {
-                    txtLog.Text = "恢复失败：" + ex.Message;
-                    SetStatus("恢复失败");
+                    txtLog.Text = Loc.T("恢复失败：") + ex.Message;
+                    SetStatus(Loc.T("恢复失败"));
                 }
             }
         }
@@ -929,7 +1096,7 @@ namespace MemOpt
             }
             catch (Exception ex)
             {
-                txtLog.Text = "无法打开数据目录：" + ex.Message;
+                txtLog.Text = Loc.T("无法打开数据目录：") + ex.Message;
             }
         }
 
@@ -937,25 +1104,25 @@ namespace MemOpt
         {
             int threshold, interval, minMb;
             string msg = MemoryAdvisor.Recommend(ctx.Settings, out threshold, out interval, out minMb);
-            if (MessageBox.Show(this, msg + "\n\n是否采用该推荐策略？仅修改阈值、间隔与最小工作集。", "智能推荐",
+            if (MessageBox.Show(this, msg + "\n\n" + Loc.T("是否采用该推荐策略？仅修改阈值、间隔与最小工作集。"), Loc.T("智能推荐"),
                     MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             string applied = MemoryAdvisor.ApplyRecommended(ctx.Settings);
             ctx.Settings.Save();
             RefreshControls();
             RefreshMain();
-            lblPreset.Text = "当前预设：" + Settings.PresetLabel(ctx.Settings.Preset);
-            txtLog.Text = "已采用推荐策略：" + applied;
-            SetStatus("已采用推荐策略");
+            lblPreset.Text = Loc.T("当前预设：") + Settings.PresetLabel(ctx.Settings.Preset);
+            txtLog.Text = Loc.T("已采用推荐策略：") + applied;
+            SetStatus(Loc.T("已采用推荐策略"));
         }
 
         private void CheckUpdate()
         {
             ctx.Settings.UpdateRepoUrl = txtRepo.Text.Trim();
             ctx.Settings.Save();
-            lblUpdate.Text = "正在检查…";
+            lblUpdate.Text = Loc.T("正在检查…");
             Application.DoEvents();
             lblUpdate.Text = UpdateChecker.Check(ctx.Settings.UpdateRepoUrl);
-            SetStatus("更新检查完成");
+            SetStatus(Loc.T("更新检查完成"));
         }
     }
 }

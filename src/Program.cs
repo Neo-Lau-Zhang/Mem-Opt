@@ -34,6 +34,13 @@ namespace MemOpt
                     }
                 }
             }
+            // 读取界面语言，让单实例提示等启动信息也使用用户选择的语言。
+            try
+            {
+                Settings bootSettings = Settings.Load();
+                Loc.SetLanguage(bootSettings.Language);
+            }
+            catch { }
 
             // Mutex 名称中的 Local 限定为当前 Windows 会话；createdNew 为 true 时只有当前进程允许启动。
             bool createdNew;
@@ -42,7 +49,7 @@ namespace MemOpt
                 if (!createdNew)
                 {
                     // 已有实例时提示用户查看托盘，而不是再创建重复窗口或后台定时器。
-                    MessageBox.Show("MemOpt 已经在运行，请查看系统托盘图标。", "MemOpt",
+                    MessageBox.Show(Loc.T("MemOpt 已经在运行，请查看系统托盘图标。"), Loc.T("MemOpt · 内存优化"),
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }

@@ -154,7 +154,8 @@ namespace MemOpt
             {
                 threshold = 90; interval = 20; minMb = 25;
             }
-            return "检测到物理内存约 " + gb.ToString("0.0") + " GB，建议阈值 " + threshold + "%、间隔 " + interval + " 分钟、最小工作集 " + minMb + " MB。";
+            return Loc.Fmt("检测到物理内存约 {0} GB，建议阈值 {1}%、间隔 {2} 分钟、最小工作集 {3} MB。",
+                gb.ToString("0.0"), threshold, interval, minMb);
         }
 
         // 应用推荐值：只调整优化策略参数，保留外观、排除列表、时间计划等用户设置。
@@ -175,13 +176,15 @@ namespace MemOpt
         public static List<DiagItem> SelfTest(Settings s)
         {
             List<DiagItem> items = new List<DiagItem>();
-            Add(items, "Windows 版本", true, Environment.OSVersion.VersionString);
-            Add(items, "管理员权限", MemoryOptimizer.IsAdministrator(), MemoryOptimizer.IsAdministrator() ? "已提升，可清理系统缓存/待机列表" : "标准权限，仅优化进程工作集");
+            Add(items, Loc.T("Windows 版本"), true, Environment.OSVersion.VersionString);
+            Add(items, Loc.T("管理员权限"), MemoryOptimizer.IsAdministrator(), MemoryOptimizer.IsAdministrator() ? Loc.T("已提升，可清理系统缓存/待机列表") : Loc.T("标准权限，仅优化进程工作集"));
             MemStatus st = MemoryOptimizer.GetStatus();
-            Add(items, "内存查询 API", st.TotalBytes > 0, st.TotalBytes > 0 ? ("总内存 " + MemoryOptimizer.FormatSize((long)st.TotalBytes) + "，当前占用 " + st.UsedPercent.ToString("0.0") + "%") : "GlobalMemoryStatusEx 返回无效数据");
+            Add(items, Loc.T("内存查询 API"), st.TotalBytes > 0, st.TotalBytes > 0
+                ? Loc.Fmt("总内存 {0}，当前占用 {1}%", MemoryOptimizer.FormatSize((long)st.TotalBytes), st.UsedPercent.ToString("0.0"))
+                : Loc.T("GlobalMemoryStatusEx 返回无效数据"));
             string cfg = Settings.FilePath;
             bool cfgExists = File.Exists(cfg);
-            Add(items, "配置文件", cfgExists, cfg + (cfgExists ? "" : "（尚未写入，点击修复可创建）"));
+            Add(items, Loc.T("配置文件"), cfgExists, cfg + (cfgExists ? "" : Loc.T("（尚未写入，点击修复可创建）")));
             bool writable = false;
             try
             {
@@ -191,7 +194,7 @@ namespace MemOpt
                 writable = true;
             }
             catch { }
-            Add(items, "数据目录可写", writable, Path.GetDirectoryName(cfg));
+            Add(items, Loc.T("数据目录可写"), writable, Path.GetDirectoryName(cfg));
             int valid = 0;
             try
             {
@@ -205,26 +208,28 @@ namespace MemOpt
                 }
             }
             catch { }
-            Add(items, "配置格式", cfgExists ? valid > 0 : true, cfgExists ? ("已读取 " + valid + " 个有效配置项") : "无配置时使用默认值");
+            Add(items, Loc.T("配置格式"), cfgExists ? valid > 0 : true,
+                cfgExists ? Loc.Fmt("已读取 {0} 个有效配置项", valid) : Loc.T("无配置时使用默认值"));
             bool scopeOk = s.ThresholdPercent >= 50 && s.ThresholdPercent <= 99 && s.IntervalMinutes >= 1 && s.IntervalMinutes <= 240
                 && s.MinProcessMB >= 1 && s.MinProcessMB <= 2048 && s.TransparencyPercent >= 0 && s.TransparencyPercent <= 30
                 && s.LowMemoryThresholdPercent >= 50 && s.LowMemoryThresholdPercent <= 99;
-            Add(items, "参数范围", scopeOk, scopeOk ? "阈值/间隔/排除等参数在安全范围内" : "存在越界参数，点击修复可自动校正");
+            Add(items, Loc.T("参数范围"), scopeOk, scopeOk ? Loc.T("阈值/间隔/排除等参数在安全范围内") : Loc.T("存在越界参数，点击修复可自动校正"));
             bool startup = false;
             string startupDetail = "";
             try
             {
                 startup = StartupManager.IsEnabled();
-                startupDetail = startup ? "计划任务 MemOpt 已注册" : "计划任务 MemOpt 未注册";
+                startupDetail = startup ? Loc.T("计划任务 MemOpt 已注册") : Loc.T("计划任务 MemOpt 未注册");
             }
             catch (Exception ex) { startupDetail = ex.Message; }
-            Add(items, "开机自启", true, startupDetail);
+            Add(items, Loc.T("开机自启"), true, startupDetail);
             List<HistoryEntry> hist = HistoryStore.Load();
-            Add(items, "历史记录", true, hist.Count + " 条记录，文件：" + HistoryStore.FilePath);
-            Add(items, "用户活动/全屏检测", true, "空闲 " + SystemGuard.IdleSeconds() + " 秒；全屏=" + (SystemGuard.IsFullscreenAppActive() ? "是" : "否"));
+            Add(items, Loc.T("历史记录"), true, Loc.Fmt("{0} 条记录，文件：{1}", hist.Count, HistoryStore.FilePath));
+            Add(items, Loc.T("用户活动/全屏检测"), true,
+                Loc.Fmt("空闲 {0} 秒；全屏={1}", SystemGuard.IdleSeconds(), Loc.T(SystemGuard.IsFullscreenAppActive() ? "是" : "否")));
             bool icon = false;
             try { icon = Assembly.GetExecutingAssembly().GetManifestResourceInfo("MemOpt.memopt.ico") != null; } catch { }
-            Add(items, "内嵌图标资源", icon, icon ? "MemOpt.memopt.ico 已嵌入" : "未找到内嵌资源，将使用 exe 关联图标兜底");
+            Add(items, Loc.T("内嵌图标资源"), icon, icon ? Loc.T("MemOpt.memopt.ico 已嵌入") : Loc.T("未找到内嵌资源，将使用 exe 关联图标兜底"));
             return items;
         }
 
@@ -240,7 +245,7 @@ namespace MemOpt
         // 修复常见配置问题：重建缺失配置、清理非法排除项、裁剪历史坏行。不自动修改系统启动项。
         public static string Repair(Settings s)
         {
-            if (s == null) return "配置对象为空";
+            if (s == null) return Loc.T("配置对象为空");
             s.ThresholdPercent = ClampInt(s.ThresholdPercent, 50, 99);
             s.IntervalMinutes = ClampInt(s.IntervalMinutes, 1, 240);
             s.MinProcessMB = ClampInt(s.MinProcessMB, 1, 2048);
@@ -278,7 +283,7 @@ namespace MemOpt
                 File.WriteAllText(HistoryStore.FilePath, sb.ToString(), Encoding.UTF8);
             }
             catch { }
-            return "已重新写入配置、校正参数范围、清理非法的历史记录行。";
+            return Loc.T("已重新写入配置、校正参数范围、清理非法的历史记录行。");
         }
 
         private static int ClampInt(int v, int lo, int hi)
@@ -335,23 +340,23 @@ namespace MemOpt
         public static string BuildReport(Settings s)
         {
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("MemOpt 诊断报告");
-            sb.AppendLine("生成时间(本地): " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-            sb.AppendLine("程序版本: " + UpdateChecker.CurrentVersion);
-            sb.AppendLine("配置文件: MemOptSetting.ini（程序目录）");
-            sb.AppendLine("管理员: " + (MemoryOptimizer.IsAdministrator() ? "是" : "否"));
-            sb.AppendLine("自动优化: " + (s.AutoOptimize ? (s.AutoPaused ? "已暂停" : "开启") : "关闭"));
-            sb.AppendLine("阈值: " + s.ThresholdPercent + "%  间隔: " + s.IntervalMinutes + " 分钟  最小工作集: " + s.MinProcessMB + " MB");
-            sb.AppendLine("排除列表: " + (string.IsNullOrEmpty(s.Exclusions) ? "(空)" : s.Exclusions));
-            sb.AppendLine("通知策略: " + s.NotifyPolicy + "  通知阈值: " + s.NotifyThresholdMB + " MB");
+            sb.AppendLine(Loc.T("MemOpt 诊断报告"));
+            sb.AppendLine(Loc.T("生成时间(本地): ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.AppendLine(Loc.T("程序版本: ") + UpdateChecker.CurrentVersion);
+            sb.AppendLine(Loc.T("配置文件: MemOptSetting.ini（程序目录）"));
+            sb.AppendLine(Loc.T("管理员: ") + Loc.T(MemoryOptimizer.IsAdministrator() ? "是" : "否"));
+            sb.AppendLine(Loc.T("自动优化: ") + Loc.T(s.AutoOptimize ? (s.AutoPaused ? "已暂停" : "开启") : "关闭"));
+            sb.AppendLine(Loc.Fmt("阈值: {0}%  间隔: {1} 分钟  最小工作集: {2} MB", s.ThresholdPercent, s.IntervalMinutes, s.MinProcessMB));
+            sb.AppendLine(Loc.T("排除列表: ") + (string.IsNullOrEmpty(s.Exclusions) ? Loc.T("(空)") : s.Exclusions));
+            sb.AppendLine(Loc.T("通知策略: ") + s.NotifyPolicy + "  " + Loc.T("通知阈值: ") + s.NotifyThresholdMB + " MB");
             sb.AppendLine();
             List<DiagItem> items = SelfTest(s);
             for (int i = 0; i < items.Count; i++)
             {
-                sb.AppendLine((items[i].Ok ? "[通过] " : "[警告] ") + items[i].Name + " - " + Redact(items[i].Detail));
+                sb.AppendLine((items[i].Ok ? Loc.T("[通过] ") : Loc.T("[警告] ")) + items[i].Name + " - " + Redact(items[i].Detail));
             }
             sb.AppendLine();
-            sb.AppendLine("说明: 报告不包含进程命令行、用户名、排除列表以外的路径；提交 Issue 前请自行检查是否包含敏感信息。");
+            sb.AppendLine(Loc.T("说明: 报告不包含进程命令行、用户名、排除列表以外的路径；提交 Issue 前请自行检查是否包含敏感信息。"));
             return sb.ToString();
         }
     }
@@ -373,16 +378,30 @@ namespace MemOpt
             try
             {
                 string repo = (repoOrUrl ?? "").Trim();
-                if (repo.Length == 0) return "未填写仓库，例如 owner/repo。";
-                string url;
-                if (repo.StartsWith("http://") || repo.StartsWith("https://"))
+                if (repo.Length == 0) repo = Settings.DefaultUpdateRepoUrl;
+                string url = null;
+                Match gh = Regex.Match(repo, @"^(?:https?://)?(?:www\.)?github\.com/([^/\s]+)/([^/\s#?]+)", RegexOptions.IgnoreCase);
+                if (!gh.Success)
+                    gh = Regex.Match(repo, @"^(?:https?://)?api\.github\.com/repos/([^/\s]+)/([^/\s#?]+)", RegexOptions.IgnoreCase);
+                if (gh.Success)
+                {
+                    string owner = gh.Groups[1].Value;
+                    string name = Regex.Replace(gh.Groups[2].Value, @"\.git$", "", RegexOptions.IgnoreCase);
+                    url = "https://api.github.com/repos/" + owner + "/" + name + "/releases/latest";
+                }
+                else if (Regex.IsMatch(repo, @"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"))
+                {
+                    url = "https://api.github.com/repos/" + repo + "/releases/latest";
+                }
+                else if (repo.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || repo.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 {
                     url = repo.TrimEnd('/');
-                    if (!url.EndsWith("/releases/latest")) url += "/releases/latest";
+                    if (url.EndsWith("/releases", StringComparison.OrdinalIgnoreCase)) url += "/latest";
+                    else if (!url.EndsWith("/releases/latest", StringComparison.OrdinalIgnoreCase)) url += "/releases/latest";
                 }
                 else
                 {
-                    url = "https://api.github.com/repos/" + repo + "/releases/latest";
+                    return Loc.T("未填写仓库，例如 owner/repo。");
                 }
                 HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
                 req.UserAgent = "MemOpt-" + CurrentVersion;
@@ -397,20 +416,21 @@ namespace MemOpt
                     body = sr.ReadToEnd();
                 }
                 Match tag = Regex.Match(body, "\"tag_name\"\\s*:\\s*\"([^\"]+)\"");
-                if (!tag.Success) return "未在响应中找到 release tag。";
+                if (!tag.Success) return Loc.T("未在响应中找到 release tag。");
                 string latest = tag.Groups[1].Value;
                 string html = "";
                 Match h = Regex.Match(body, "\"html_url\"\\s*:\\s*\"([^\"]+)\"");
                 if (h.Success) html = h.Groups[1].Value;
                 if (Compare(latest, CurrentVersion) > 0)
                 {
-                    return "发现新版本 " + latest + "（当前 " + CurrentVersion + "）。" + (html.Length > 0 ? " 下载地址：" + html : "");
+                    return Loc.Fmt("发现新版本 {0}（当前 {1}）。", latest, CurrentVersion)
+                        + (html.Length > 0 ? Loc.T(" 下载地址：") + html : "");
                 }
-                return "当前已是最新版本（最新 " + latest + "，当前 " + CurrentVersion + "）。";
+                return Loc.Fmt("当前已是最新版本（最新 {0}，当前 {1}）。", latest, CurrentVersion);
             }
             catch (Exception ex)
             {
-                return "检查更新失败：" + ex.Message;
+                return Loc.T("检查更新失败：") + ex.Message;
             }
         }
 

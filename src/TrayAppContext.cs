@@ -21,6 +21,7 @@ namespace MemOpt
         private readonly ToolStripMenuItem pauseItem;
         private readonly ToolStripMenuItem historyItem;
         private readonly ToolStripMenuItem advancedItem;
+        private readonly ToolStripMenuItem settingsItem;
         private readonly ToolStripMenuItem exitItem;
         private readonly object resultLock = new object();
         private OptimizationResult pendingResult;
@@ -33,6 +34,7 @@ namespace MemOpt
         // P1/P2 运行时状态
         private HistoryForm historyForm;
         private AdvancedForm advancedForm;
+        private SettingsForm settingsForm;
         private DateTime lowYieldUntilUtc = DateTime.MinValue;
         private int lowMemStreak = 0;
         private int lastDailyKey = -1;
@@ -90,6 +92,8 @@ namespace MemOpt
             historyItem.Click += delegate { OpenHistory(); };
             advancedItem = new ToolStripMenuItem(Loc.T("高级与维护…"));
             advancedItem.Click += delegate { OpenAdvanced(); };
+            settingsItem = new ToolStripMenuItem(Loc.T("设置…"));
+            settingsItem.Click += delegate { OpenSettings(); };
             exitItem = new ToolStripMenuItem(Loc.T("退出"));
             exitItem.Click += delegate { ExitApp(); };
             menu.Items.Add(openItem);
@@ -99,6 +103,7 @@ namespace MemOpt
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(historyItem);
             menu.Items.Add(advancedItem);
+            menu.Items.Add(settingsItem);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(exitItem);
             menu.Opening += delegate
@@ -223,10 +228,12 @@ namespace MemOpt
                 pauseItem.Text = Loc.T(settings.AutoPaused ? "恢复后台自动优化" : "暂停后台自动优化");
                 historyItem.Text = Loc.T("优化历史与趋势…");
                 advancedItem.Text = Loc.T("高级与维护…");
+                settingsItem.Text = Loc.T("设置…");
                 exitItem.Text = Loc.T("退出");
                 if (form != null && !form.IsDisposed) form.RefreshLanguage();
                 if (advancedForm != null && !advancedForm.IsDisposed) advancedForm.RefreshLanguage();
                 if (historyForm != null && !historyForm.IsDisposed) historyForm.RefreshLanguage();
+                if (settingsForm != null && !settingsForm.IsDisposed) settingsForm.RefreshLanguage();
                 lastTooltipUtc = DateTime.MinValue;
                 UpdateTooltip();
             }
@@ -249,6 +256,7 @@ namespace MemOpt
                     form.ApplyViewSettings();
                     form.RefreshAutoCheckbox();
                 }
+                if (settingsForm != null && !settingsForm.IsDisposed) settingsForm.ReloadFromSettings();
                 if (!string.IsNullOrEmpty(hkErr)) Notify("快捷键注册失败：", hkErr, false);
             }
             catch { }
@@ -298,6 +306,29 @@ namespace MemOpt
             };
             advancedForm.Show();
             advancedForm.Activate();
+        }
+
+        public void OpenSettings()
+        {
+            if (settingsForm != null && !settingsForm.IsDisposed)
+            {
+                if (settingsForm.WindowState == FormWindowState.Minimized) settingsForm.WindowState = FormWindowState.Normal;
+                settingsForm.Activate();
+                settingsForm.BringToFront();
+                return;
+            }
+            settingsForm = new SettingsForm(this, form);
+            settingsForm.FormClosed += delegate
+            {
+                settingsForm = null;
+                if (form != null && !form.IsDisposed)
+                {
+                    form.ApplyViewSettings();
+                    form.RefreshAutoCheckbox();
+                }
+            };
+            settingsForm.Show();
+            settingsForm.Activate();
         }
 
         public void SetAutoOptimize(bool value)
@@ -612,13 +643,14 @@ namespace MemOpt
                     if (SystemGuard.IsQuietHours(settings)) return;
                 }
                 string title = Loc.T(titleKey);
+                string body = Loc.T(text);
                 // 相同内容 30 秒内只提示一次，避免短时间内重复打扰。
-                if (lastBalloonTitle == title && lastBalloonText == text && (DateTime.UtcNow - lastBalloonUtc).TotalSeconds < 30) return;
+                if (lastBalloonTitle == title && lastBalloonText == body && (DateTime.UtcNow - lastBalloonUtc).TotalSeconds < 30) return;
                 lastBalloonTitle = title;
-                lastBalloonText = text;
+                lastBalloonText = body;
                 lastBalloonUtc = DateTime.UtcNow;
                 tray.BalloonTipTitle = title;
-                tray.BalloonTipText = text;
+                tray.BalloonTipText = body;
                 tray.BalloonTipIcon = (title.IndexOf("失败", StringComparison.Ordinal) >= 0
                     || title.IndexOf("failed", StringComparison.OrdinalIgnoreCase) >= 0) ? ToolTipIcon.Error : ToolTipIcon.Info;
                 tray.ShowBalloonTip(3500);
@@ -636,6 +668,7 @@ namespace MemOpt
             try { settings.Save(); } catch { }
             try { if (historyForm != null && !historyForm.IsDisposed) historyForm.Close(); } catch { }
             try { if (advancedForm != null && !advancedForm.IsDisposed) advancedForm.Close(); } catch { }
+            try { if (settingsForm != null && !settingsForm.IsDisposed) settingsForm.Close(); } catch { }
             try
             {
                 tray.Visible = false;

@@ -10,9 +10,13 @@ namespace MemOptLite
     {
         private readonly Settings settings;
         private readonly NotifyIcon tray;
+        private readonly ContextMenuStrip menu;
+        private readonly ToolStripMenuItem openItem;
+        private readonly ToolStripMenuItem optItem;
+        private readonly ToolStripMenuItem autoItem;
+        private readonly ToolStripMenuItem exitItem;
         private readonly System.Windows.Forms.Timer ticker;
         private readonly MainForm form;
-        private readonly ToolStripMenuItem autoItem;
         private bool busy;
         private bool exiting;
         private bool trayHideNoticeShown;
@@ -26,6 +30,9 @@ namespace MemOptLite
         public TrayAppContext(bool startMinimized)
         {
             settings = Settings.Load();
+            // 先按配置里的语言初始化本地化，再创建托盘菜单与主窗口。
+            LiteLoc.SetLanguage(settings.Language);
+            settings.Language = LiteLoc.Current;
 
             // 首次运行（已是管理员）时自动注册登录自启任务，之后可在主界面取消。
             if (!settings.StartupInitialized)
@@ -46,17 +53,17 @@ namespace MemOptLite
 
             tray = new NotifyIcon();
             tray.Icon = AppIcon.Get();
-            tray.Text = "MemOpt Lite · 内存优化";
-            ContextMenuStrip menu = new ContextMenuStrip();
-            ToolStripMenuItem openItem = new ToolStripMenuItem("打开主界面");
+            tray.Text = LiteLoc.T("app.title");
+            menu = new ContextMenuStrip();
+            openItem = new ToolStripMenuItem();
             openItem.Click += delegate { ShowMain(); };
-            ToolStripMenuItem optItem = new ToolStripMenuItem("立即优化");
+            optItem = new ToolStripMenuItem();
             optItem.Click += delegate { OptimizeNow(true); };
-            autoItem = new ToolStripMenuItem("自动优化");
+            autoItem = new ToolStripMenuItem();
             autoItem.CheckOnClick = true;
             autoItem.Checked = settings.AutoOptimize;
             autoItem.CheckedChanged += delegate { SetAutoOptimize(autoItem.Checked); };
-            ToolStripMenuItem exitItem = new ToolStripMenuItem("退出程序");
+            exitItem = new ToolStripMenuItem();
             exitItem.Click += delegate { ExitApp(); };
             menu.Items.Add(openItem);
             menu.Items.Add(optItem);
@@ -72,12 +79,42 @@ namespace MemOptLite
             IntPtr unused = form.Handle; // 提前创建窗口句柄，便于后台优化完成后安全回到界面线程。
             if (lastResult != null) form.UpdateResult(lastResult);
 
+            // 语言变化时刷新托盘菜单与悬停提示；主窗口和鸣谢弹窗由各自订阅刷新。
+            LiteLoc.LanguageChanged += OnLanguageChanged;
+            ApplyLanguage();
+
             ticker = new System.Windows.Forms.Timer();
             ticker.Interval = 1000;
             ticker.Tick += delegate { OnTick(); };
             ticker.Start();
 
             if (!startMinimized) ShowMain();
+        }
+
+        private void OnLanguageChanged(object sender, EventArgs e)
+        {
+            ApplyLanguage();
+        }
+
+        // 把托盘图标提示与右键菜单换成当前语言。
+        private void ApplyLanguage()
+        {
+            // NotifyIcon.Text 最多 63 个字符，这里的标题远低于上限。
+            tray.Text = LiteLoc.T("app.title");
+            openItem.Text = LiteLoc.T("tray.open");
+            optItem.Text = LiteLoc.T("tray.optimizeNow");
+            autoItem.Text = LiteLoc.T("tray.auto");
+            exitItem.Text = LiteLoc.T("tray.exit");
+        }
+
+        // 切换界面语言：立即保存到 ini，并通过 LiteLoc 通知所有已创建的界面刷新。
+        public void SetLanguage(string code)
+        {
+            string next = LiteLoc.Normalize(code);
+            if (settings.Language == next && LiteLoc.Current == next) return;
+            settings.Language = next;
+            settings.Save();
+            LiteLoc.SetLanguage(next);
         }
 
         public void ShowMain()
@@ -94,7 +131,7 @@ namespace MemOptLite
         {
             if (trayHideNoticeShown) return;
             trayHideNoticeShown = true;
-            try { tray.ShowBalloonTip(2000, "MemOpt Lite", "已隐藏到系统托盘，仍在后台运行。", ToolTipIcon.Info); } catch { }
+            try { tray.ShowBalloonTip(2000, "MemOpt Lite", LiteLoc.T("tray.hidden"), ToolTipIcon.Info); } catch { }
         }
 
         public void SetAutoOptimize(bool enabled)
@@ -127,7 +164,7 @@ namespace MemOptLite
             }
             catch (Exception ex)
             {
-                MessageBox.Show(form, "设置开机自动启动失败：\n" + ex.Message, "MemOpt Lite",
+                MessageBox.Show(form, LiteLoc.F("tray.startupFailed", ex.Message), "MemOpt Lite",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             form.RefreshFromSettings();
@@ -161,9 +198,10 @@ namespace MemOptLite
                     {
                         try
                         {
+                            // 气泡按点击“立即优化”时的当前语言生成。
                             string msg = string.IsNullOrEmpty(r.Error)
-                                ? ("优化完成，释放 " + MemoryOptimizer.FormatSize(r.FreedBytes) + "，处理 " + r.ProcessCount + " 个进程。")
-                                : ("优化完成，但出现错误：" + r.Error);
+                                ? LiteLoc.F("tray.optimizeDone", MemoryOptimizer.FormatSize(r.FreedBytes), r.ProcessCount)
+                                : LiteLoc.F("tray.optimizeDoneError", r.Error);
                             tray.ShowBalloonTip(2500, "MemOpt Lite", msg, ToolTipIcon.Info);
                         }
                         catch { }
@@ -198,6 +236,7 @@ namespace MemOptLite
         public void ExitApp()
         {
             exiting = true;
+            LiteLoc.LanguageChanged -= OnLanguageChanged;
             try { ticker.Stop(); } catch { }
             try { tray.Visible = false; tray.Dispose(); } catch { }
             try { form.Close(); } catch { }

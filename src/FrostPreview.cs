@@ -60,10 +60,10 @@ namespace MemOpt
 
         private static string LevelName(int frost)
         {
-            if (frost <= 10) return "清透";
-            if (frost <= 42) return "轻柔";
-            if (frost <= 75) return "柔雾";
-            return "浓雾";
+            if (frost <= 10) return Loc.T("清透");
+            if (frost <= 42) return Loc.T("轻柔");
+            if (frost <= 75) return Loc.T("柔雾");
+            return Loc.T("浓雾");
         }
 
         private void EnsureScene()
@@ -249,7 +249,7 @@ namespace MemOpt
                 // 右侧等级徽标：清透 / 轻柔 / 柔雾 / 浓雾 + 当前数值。
                 string levelText = Enabled
                     ? LevelName(frost) + "  " + frost.ToString(CultureInfo.InvariantCulture) + "%"
-                    : "磨砂已关闭";
+                    : Loc.T("磨砂已关闭");
                 using (Font lf = new Font(FontName, 8F, FontStyle.Bold, GraphicsUnit.Point))
                 {
                     SizeF sz = g.MeasureString(levelText, lf);

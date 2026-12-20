@@ -63,7 +63,7 @@ namespace MemOptLite
                     if (exit != 0)
                     {
                         throw new InvalidOperationException(
-                            "注册开机自启任务失败（需要管理员权限）：" + LastLine(output));
+                            LiteLoc.T("startup.enableFailed") + LastLine(output));
                     }
                 }
                 finally
@@ -78,7 +78,7 @@ namespace MemOptLite
                 int exit = RunSchtasks("/Delete /TN \"" + TaskName + "\" /F", out output);
                 if (exit != 0 && IsEnabled())
                 {
-                    throw new InvalidOperationException("移除开机自启任务失败：" + LastLine(output));
+                    throw new InvalidOperationException(LiteLoc.T("startup.removeFailed") + LastLine(output));
                 }
             }
         }
@@ -112,7 +112,7 @@ namespace MemOptLite
                 // RegistrationInfo 保存任务作者和描述。
                 "  <RegistrationInfo>\r\n" +
                 "    <Author>" + user + "</Author>\r\n" +
-                "    <Description>MemOpt Lite 内存优化：登录时以管理员权限后台启动</Description>\r\n" +
+                "    <Description>" + SecurityElement.Escape(LiteLoc.T("startup.taskDescription")) + "</Description>\r\n" +
                 "  </RegistrationInfo>\r\n" +
                 // Triggers 定义用户登录后延迟 8 秒触发任务。
                 "  <Triggers>\r\n" +
@@ -197,7 +197,7 @@ namespace MemOptLite
         private static string LastLine(string text)
         {
             // 没有任何输出时使用可读的兜底文本。
-            if (string.IsNullOrEmpty(text)) return "未知错误";
+            if (string.IsNullOrEmpty(text)) return LiteLoc.T("startup.unknownError");
             // 去除回车符并按换行拆分，便于取最后一行有效错误。
             string[] lines = text.Replace("\r", "").Split('\n');
             for (int i = lines.Length - 1; i >= 0; i--)
@@ -205,7 +205,7 @@ namespace MemOptLite
                 string s = lines[i].Trim();
                 if (s.Length > 0) return s;
             }
-            return "未知错误";
+            return LiteLoc.T("startup.unknownError");
         }
     }
 }

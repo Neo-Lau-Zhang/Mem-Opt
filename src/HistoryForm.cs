@@ -129,6 +129,9 @@ namespace MemOpt
         private readonly HistoryChart chart;
         private readonly Label lblSummary;
         private readonly ListView list;
+        private readonly Label title;
+        private readonly SoftButton btnExport, btnClear, btnRefresh, btnClose;
+        private bool englishLayout;
         private List<HistoryEntry> entries = new List<HistoryEntry>();
         private List<HistoryEntry> filtered = new List<HistoryEntry>();
         private int rangeDays = 1;
@@ -138,7 +141,6 @@ namespace MemOpt
             ctx = context;
             pal = ThemePalette.ForSettings(ctx.Settings);
             Text = "MemOpt · 优化历史";
-            ClientSize = Sz(680, 560);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -147,15 +149,13 @@ namespace MemOpt
             Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             try { Icon = AppIcon.Get(); } catch { }
 
-            Label title = MakeLabel("优化历史与趋势", 24, 16, 320, 30, 15F, FontStyle.Bold);
-            btn24 = MakeRangeButton("24 小时", 24, 52);
-            btn7 = MakeRangeButton("7 天", 112, 52);
-            btn30 = MakeRangeButton("30 天", 200, 52);
+            title = MakeLabel("优化历史与趋势", 24, 16, 320, 30, 15F, FontStyle.Bold);
+            btn24 = MakeRangeButton("24 小时", 24, 52, 1);
+            btn7 = MakeRangeButton("7 天", 112, 52, 7);
+            btn30 = MakeRangeButton("30 天", 200, 52, 30);
 
             chart = new HistoryChart();
             chart.Palette = pal;
-            chart.Location = P(24, 92);
-            chart.Size = Sz(632, 210);
             chart.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             Controls.Add(chart);
 
@@ -163,8 +163,6 @@ namespace MemOpt
             lblSummary.ForeColor = pal.TextSecondary;
 
             list = new ListView();
-            list.Location = P(24, 336);
-            list.Size = Sz(632, 164);
             list.View = View.Details;
             list.FullRowSelect = true;
             list.HideSelection = false;
@@ -182,9 +180,9 @@ namespace MemOpt
             list.Columns.Add("备注", UiScale.S(110));
             Controls.Add(list);
 
-            SoftButton btnExport = MakeButton("导出 CSV", 24, 512, 104);
+            btnExport = MakeButton("导出 CSV", 24, 512, 104);
             btnExport.Click += delegate { ExportCsv(); };
-            SoftButton btnClear = MakeButton("清空记录", 136, 512, 104);
+            btnClear = MakeButton("清空记录", 136, 512, 104);
             btnClear.Click += delegate
             {
                 if (MessageBox.Show(this, Loc.T("确定清空全部优化历史记录吗？此操作不可撤销。"), Loc.T("清空历史"),
@@ -196,21 +194,60 @@ namespace MemOpt
             };
             btnRefresh = MakeButton("刷新", 248, 512, 80);
             btnRefresh.Click += delegate { ReloadHistory(); };
-            SoftButton btnClose = MakeButton("关闭", 552, 512, 104);
+            btnClose = MakeButton("关闭", 552, 512, 104);
             btnClose.Click += delegate { Close(); };
             Controls.Add(btnExport);
             Controls.Add(btnClear);
             Controls.Add(btnRefresh);
             Controls.Add(btnClose);
 
+            ApplyLayout();
             ReloadHistory();
             RefreshLanguage();
+        }
+
+        private void ApplyLayout()
+        {
+            bool en = Loc.English;
+            englishLayout = en;
+            int w = en ? 880 : 680;
+            int h = en ? 580 : 560;
+            int inner = w - 48;
+            ClientSize = Sz(w, h);
+            title.Size = Sz(inner, 30);
+            chart.Location = P(24, 92);
+            chart.Size = Sz(inner, 210);
+            lblSummary.Location = P(24, 308);
+            lblSummary.Size = Sz(inner, 22);
+            list.Location = P(24, 336);
+            list.Size = Sz(inner, en ? 184 : 164);
+            int bottom = h - 48;
+            btnExport.Location = P(24, bottom);
+            btnExport.Size = Sz(en ? 118 : 104, 34);
+            btnClear.Location = P(en ? 150 : 136, bottom);
+            btnClear.Size = Sz(en ? 124 : 104, 34);
+            btnRefresh.Location = P(en ? 282 : 248, bottom);
+            btnRefresh.Size = Sz(en ? 100 : 80, 34);
+            btnClose.Location = P(w - 24 - (en ? 110 : 104), bottom);
+            btnClose.Size = Sz(en ? 110 : 104, 34);
+            if (list.Columns.Count >= 8)
+            {
+                int[] widths = en
+                    ? new int[] { 140, 100, 92, 74, 56, 84, 110, Math.Max(120, inner - 656) }
+                    : new int[] { 126, 78, 82, 44, 42, 58, 54, 110 };
+                for (int i = 0; i < 8; i++) list.Columns[i].Width = UiScale.S(widths[i]);
+            }
         }
 
         // 多语言切换后刷新本窗口：标题、范围按钮、表头、摘要与列表行。
         public void RefreshLanguage()
         {
             if (IsDisposed) return;
+            if (englishLayout != Loc.English)
+            {
+                ApplyLayout();
+                Text = Loc.T("MemOpt · 优化历史");
+            }
             Loc.Apply(this);
             Text = Loc.T("MemOpt · 优化历史");
             if (list != null && list.Columns.Count >= 8)
@@ -237,8 +274,6 @@ namespace MemOpt
         }
         private static Font ScaledFont(float size) { return ScaledFont(size, FontStyle.Regular); }
 
-        private SoftButton btnRefresh;
-
         private Label MakeLabel(string text, float x, float y, float w, float h, float size, FontStyle style)
         {
             Label l = new Label();
@@ -249,6 +284,7 @@ namespace MemOpt
             l.ForeColor = pal.TextPrimary;
             l.Font = ScaledFont(size, style);
             l.TextAlign = ContentAlignment.MiddleLeft;
+            l.UseMnemonic = false;
             Controls.Add(l);
             return l;
         }
@@ -265,14 +301,12 @@ namespace MemOpt
             return b;
         }
 
-        private SoftButton MakeRangeButton(string text, float x, float y)
+        private SoftButton MakeRangeButton(string text, float x, float y, int days)
         {
             SoftButton b = MakeButton(text, x, y, 80);
             b.Click += delegate
             {
-                if (text.StartsWith("24")) rangeDays = 1;
-                else if (text.StartsWith("7")) rangeDays = 7;
-                else rangeDays = 30;
+                rangeDays = days;
                 ApplyFilter();
             };
             Controls.Add(b);
