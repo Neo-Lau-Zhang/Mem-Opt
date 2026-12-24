@@ -1,8 +1,10 @@
 // 所有持久化配置集中在这里管理：加载、保存以及数值范围约束。
 // 配置文件固定为程序所在目录下的 MemOptSetting.ini；程序启动时读取同一目录下的这个文件。
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using MemOpt.Shared;
 
 namespace MemOpt
 {
@@ -89,6 +91,7 @@ namespace MemOpt
         // 自定义预设：名称|阈值|间隔|最小工作集|管理员清理|自动优化，分号分隔。
         public string CustomPresets = "";
         public string ActiveCustomPreset = "";
+        public FestivalOptions Festival = new FestivalOptions();
 
         /// <summary>配置文件完整路径：默认位于 MemOpt.exe 同目录，测试时可用 MEMOPT_DATA_DIR 覆盖目录。</summary>
         public static string FilePath
@@ -193,6 +196,7 @@ namespace MemOpt
                 bool b;
                 int i;
                 long l;
+                if (FestivalConfig.TryParse(key, val, s.Festival)) continue;
                 switch (key)
                 {
                     case "AutoOptimize":
@@ -381,7 +385,7 @@ namespace MemOpt
         {
             try
             {
-                string[] lines = new string[]
+                List<string> lines = new List<string>
                 {
                     "AutoOptimize=" + AutoOptimize.ToString(),
                     "ThresholdPercent=" + ThresholdPercent.ToString(CultureInfo.InvariantCulture),
@@ -430,7 +434,8 @@ namespace MemOpt
                     "CustomPresets=" + (CustomPresets ?? ""),
                     "ActiveCustomPreset=" + (ActiveCustomPreset ?? "")
                 };
-                File.WriteAllLines(FilePath, lines);
+                lines.AddRange(FestivalConfig.Lines(Festival));
+                File.WriteAllLines(FilePath, lines.ToArray());
             }
             catch
             {

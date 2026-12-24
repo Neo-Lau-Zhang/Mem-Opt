@@ -99,17 +99,20 @@ namespace MemOptLite
             { "main.sponsor", "赞助me!" },
             { "main.thanks", "鸣谢榜单" },
             { "main.language", "语言" },
+            { "main.festival", "节日彩蛋…" },
 
             // 提示气泡（ToolTip）
             { "tip.language", "切换界面语言" },
             { "tip.threshold", "内存占用达到该百分比时触发自动优化（50–99）" },
             { "tip.interval", "两次自动优化之间的最短间隔（1–240 分钟）" },
             { "tip.sponsor", "打开作者的爱发电主页" },
+            { "tip.festival", "打开节日彩蛋设置" },
 
             // 托盘菜单与气泡
             { "tray.open", "打开主界面" },
             { "tray.optimizeNow", "立即优化" },
             { "tray.auto", "自动优化" },
+            { "tray.festival", "节日彩蛋…" },
             { "tray.exit", "退出程序" },
             { "tray.hidden", "已隐藏到系统托盘，仍在后台运行。" },
             { "tray.optimizeDone", "优化完成，释放 {0}，处理 {1} 个进程。" },
@@ -173,17 +176,20 @@ namespace MemOptLite
             { "main.sponsor", "Sponsor me!" },
             { "main.thanks", "Thanks" },
             { "main.language", "Language" },
+            { "main.festival", "Festival Extras…" },
 
             // Tooltips
             { "tip.language", "Switch interface language" },
             { "tip.threshold", "Trigger automatic optimization when memory usage reaches this percentage (50–99)" },
             { "tip.interval", "Minimum time between automatic optimizations (1–240 minutes)" },
             { "tip.sponsor", "Open the author's Afdian page" },
+            { "tip.festival", "Open festival extras settings" },
 
             // Tray menu & balloons
             { "tray.open", "Open main window" },
             { "tray.optimizeNow", "Optimize now" },
             { "tray.auto", "Auto optimize" },
+            { "tray.festival", "Festival Extras…" },
             { "tray.exit", "Exit" },
             { "tray.hidden", "Hidden to the system tray; still running in the background." },
             { "tray.optimizeDone", "Optimization complete. Freed {0}; processed {1} processes." },

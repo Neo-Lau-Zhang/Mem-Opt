@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using MemOpt.Shared;
 
 namespace MemOptLite
 {
@@ -70,6 +71,16 @@ namespace MemOptLite
     internal sealed class LiteMemoryBar : Control
     {
         public double Percent;
+        public double DisplayOffsetPercent;
+        public Color TrackColor = Color.FromArgb(225, 233, 246);
+        public Color[] BarColors = new Color[]
+        {
+            Color.FromArgb(159, 195, 234),
+            Color.FromArgb(169, 214, 190),
+            Color.FromArgb(204, 222, 180),
+            Color.FromArgb(239, 217, 169),
+            Color.FromArgb(232, 185, 188)
+        };
 
         public LiteMemoryBar()
         {
@@ -87,9 +98,9 @@ namespace MemOptLite
             float h = Math.Max(1, Height - 1);
             RectangleF track = new RectangleF(0, 0, w, h);
             using (GraphicsPath tp = LiteDraw.RoundRect(track, h / 2f))
-            using (SolidBrush tb = new SolidBrush(Color.FromArgb(225, 233, 246)))
+            using (SolidBrush tb = new SolidBrush(TrackColor))
                 g.FillPath(tb, tp);
-            float ratio = (float)Math.Max(0, Math.Min(100, Percent)) / 100f;
+            float ratio = (float)Math.Max(0, Math.Min(100, Percent + DisplayOffsetPercent)) / 100f;
             if (ratio <= 0.005f) return;
             float fw = Math.Max(h, w * ratio);
             if (fw > w) fw = w;
@@ -99,18 +110,64 @@ namespace MemOptLite
                 Color.FromArgb(159, 195, 234), Color.FromArgb(232, 185, 188), 0f))
             {
                 ColorBlend cb = new ColorBlend();
-                cb.Colors = new Color[]
+                cb.Colors = (BarColors != null && BarColors.Length >= 5) ? BarColors : new Color[]
                 {
-                    Color.FromArgb(159, 195, 234),
-                    Color.FromArgb(169, 214, 190),
-                    Color.FromArgb(204, 222, 180),
-                    Color.FromArgb(239, 217, 169),
-                    Color.FromArgb(232, 185, 188)
+                    Color.FromArgb(159, 195, 234), Color.FromArgb(169, 214, 190),
+                    Color.FromArgb(204, 222, 180), Color.FromArgb(239, 217, 169), Color.FromArgb(232, 185, 188)
                 };
                 cb.Positions = new float[] { 0f, 0.27f, 0.44f, 0.67f, 1f };
                 br.InterpolationColors = cb;
                 g.FillPath(br, fp);
             }
+        }
+    }
+
+    // 标题区节日入口：没有节日时显示“节日彩蛋…”，节日期间显示节日徽章样式。
+    internal sealed class LiteFestivalChip : Control
+    {
+        public FestivalKind Kind = FestivalKind.None;
+        public bool English;
+        public Color Accent = Color.FromArgb(79, 112, 214);
+        private bool hover;
+
+        public LiteFestivalChip()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point);
+            Cursor = Cursors.Hand;
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
+            Color fill = Kind == FestivalKind.None
+                ? (hover ? Color.FromArgb(232, 239, 252) : Color.FromArgb(246, 249, 255))
+                : (hover ? Mix(Accent, Color.Black, 0.86f) : Accent);
+            using (GraphicsPath p = LiteDraw.RoundRect(r, r.Height / 2f))
+            using (SolidBrush b = new SolidBrush(fill))
+                g.FillPath(b, p);
+            if (Kind == FestivalKind.None)
+            {
+                using (GraphicsPath p = LiteDraw.RoundRect(r, r.Height / 2f))
+                using (Pen pen = new Pen(Color.FromArgb(210, 222, 242), 1f))
+                    g.DrawPath(pen, p);
+            }
+            string text = Kind == FestivalKind.None ? LiteLoc.T("main.festival") : FestivalText.Name(Kind, English);
+            TextRenderer.DrawText(g, text, Font, Rectangle.Round(r), Kind == FestivalKind.None ? Color.FromArgb(59, 78, 118) : Color.White,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+        }
+
+        private static Color Mix(Color a, Color b, float amountA)
+        {
+            float t = Math.Max(0f, Math.Min(1f, amountA));
+            return Color.FromArgb((int)Math.Round(a.R * t + b.R * (1 - t)), (int)Math.Round(a.G * t + b.G * (1 - t)), (int)Math.Round(a.B * t + b.B * (1 - t)));
         }
     }
 
@@ -149,6 +206,27 @@ namespace MemOptLite
         private readonly CheckBox chkStartup;
         private readonly ComboBox cboLanguage;
         private readonly ToolTip tips;
+        private readonly LiteFestivalChip festivalChip;
+        private readonly FestivalAnimator festivalAnimator = new FestivalAnimator();
+        private readonly Timer festivalTimer;
+        private readonly Font titleNormalFont;
+        private readonly Font titleBannerFont;
+        private readonly Font subNormalFont;
+        private readonly Font subBannerFont;
+        private FestivalOptions festivalOptions;
+        private FestivalKind festivalKind = FestivalKind.None;
+        private double currentPercent;
+        private Color bgTop = Color.FromArgb(236, 243, 252);
+        private Color bgBottom = Color.FromArgb(247, 241, 251);
+        private Color cardFill = Color.FromArgb(250, 252, 255);
+        private Color cardBorder = Color.FromArgb(219, 229, 244);
+        private Color accentColor = Color.FromArgb(79, 112, 214);
+        private Color accentText = Color.White;
+        private Color[] barColors = new Color[]
+        {
+            Color.FromArgb(159, 195, 234), Color.FromArgb(169, 214, 190),
+            Color.FromArgb(204, 222, 180), Color.FromArgb(239, 217, 169), Color.FromArgb(232, 185, 188)
+        };
         // 三张卡片由 OnPaint 按当前语言布局重绘，切换语言时同步更新。
         private Rectangle cardUsage;
         private Rectangle cardAuto;
@@ -173,8 +251,14 @@ namespace MemOptLite
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
             try { Icon = AppIcon.Get(); } catch { }
 
+            titleNormalFont = new Font("Microsoft YaHei UI", 16F, FontStyle.Bold, GraphicsUnit.Point);
+            titleBannerFont = new Font("Microsoft YaHei UI", 13.5F, FontStyle.Bold, GraphicsUnit.Point);
+            subNormalFont = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point);
+            subBannerFont = new Font("Microsoft YaHei UI", 8F, FontStyle.Regular, GraphicsUnit.Point);
             lblTitle = MakeLabel("MemOpt Lite", 24, 16, 260, 34, 16F, FontStyle.Bold, ContentAlignment.MiddleLeft);
+            lblTitle.Font = titleNormalFont;
             lblSub = MakeLabel("", 26, 48, 340, 18, 8.5F, FontStyle.Regular, ContentAlignment.MiddleLeft);
+            lblSub.Font = subNormalFont;
             lblSub.ForeColor = mutedColor;
 
             // 语言选择器：放在标题区右上角，中文沿用紧凑位置，英文布局靠右对齐。
@@ -297,6 +381,13 @@ namespace MemOptLite
                 }
             };
 
+            festivalChip = new LiteFestivalChip();
+            festivalChip.Text = "";
+            festivalChip.Click += delegate { ctx.OpenFestivalSettings(); };
+            festivalTimer = new Timer();
+            festivalTimer.Interval = 50;
+            festivalTimer.Tick += delegate { OnFestivalTick(); };
+
             tips = new ToolTip();
             tips.AutoPopDelay = 8000;
             tips.InitialDelay = 350;
@@ -308,8 +399,16 @@ namespace MemOptLite
                 lblTitle, lblSub, lblLanguage, cboLanguage, lblCaption, lblPercent, lblStatus, lblMemoryInfo, memBar,
                 lblTick0, lblTick50, lblTick100, btnOptimize, lblLast,
                 lblAutoTitle, chkAuto, lblTh, numThreshold, lblTh2, lblInt, numInterval, lblMin,
-                chkStartup, btnHide, btnExit, btnSponsor, btnThanks
+                chkStartup, btnHide, btnExit, btnSponsor, btnThanks, festivalChip
             });
+            festivalChip.BringToFront();
+            Control[] passive = new Control[]
+            {
+                lblTitle, lblSub, lblLanguage, lblCaption, lblPercent, lblStatus, lblMemoryInfo,
+                lblTick0, lblTick50, lblTick100, lblLast, lblAutoTitle, lblTh, lblTh2, lblInt, lblMin
+            };
+            for (int i = 0; i < passive.Length; i++)
+                passive[i].Click += delegate { HandleFestivalClick(PointToClient(Control.MousePosition)); };
 
             FormClosing += delegate(object sender, FormClosingEventArgs e)
             {
@@ -448,6 +547,7 @@ namespace MemOptLite
             tips.SetToolTip(numThreshold, LiteLoc.T("tip.threshold"));
             tips.SetToolTip(numInterval, LiteLoc.T("tip.interval"));
             tips.SetToolTip(btnSponsor, LiteLoc.T("tip.sponsor"));
+            tips.SetToolTip(festivalChip, LiteLoc.T("tip.festival"));
 
             ResumeLayout(false);
 
@@ -455,8 +555,199 @@ namespace MemOptLite
             if (lastStats != null) UpdateStats(lastStats);
             if (lastResult != null) UpdateResult(lastResult);
             tips.SetToolTip(lblLast, lblLast.Text);
+            ApplyFestivalSettings();
             KeepOnScreen();
             Invalidate(true);
+        }
+
+        private void LayoutFestivalChip()
+        {
+            if (festivalKind == FestivalKind.NationalDay)
+            {
+                // 顶部横幅占 26px，标题区在国庆日压缩字号与间距，避免文字被横幅遮住。
+                lblTitle.Font = titleBannerFont;
+                lblTitle.Bounds = R(24, 26, 260, 28);
+                lblSub.Font = subBannerFont;
+                lblSub.Bounds = R(26, 51, LiteLoc.IsEnglish ? 380 : 330, 16);
+            }
+            else
+            {
+                lblTitle.Font = titleNormalFont;
+                lblTitle.Bounds = R(24, 16, 260, 34);
+                lblSub.Font = subNormalFont;
+                lblSub.Bounds = LiteLoc.IsEnglish ? R(26, 48, 360, 18) : R(26, 48, 340, 18);
+            }
+            if (LiteLoc.IsEnglish) festivalChip.Bounds = R(214, 18, 158, 26);
+            else festivalChip.Bounds = R(180, 18, 98, 26);
+            if (festivalKind == FestivalKind.MidAutumn)
+                lblStatus.Bounds = LiteLoc.IsEnglish ? R(260, 92, 160, 22) : R(250, 92, 100, 22);
+            else
+                lblStatus.Bounds = LiteLoc.IsEnglish ? R(330, 92, 200, 22) : R(316, 92, 100, 22);
+        }
+
+        /// <summary>配置变化、跨天或语言切换时重新读取节日开关并刷新 Lite 外观。</summary>
+        public void ApplyFestivalSettings()
+        {
+            if (IsDisposed || festivalTimer == null) return;
+            festivalOptions = ctx.Settings.Festival ?? new FestivalOptions();
+            festivalKind = FestivalCalendar.Active(FestivalCalendar.Now, festivalOptions);
+            festivalAnimator.Configure(festivalKind, festivalOptions.ReduceMotion, true, false);
+            ConfigureFestivalColors();
+            memBar.DisplayOffsetPercent = 0;
+            festivalChip.Kind = festivalKind;
+            festivalChip.English = LiteLoc.IsEnglish;
+            festivalChip.Accent = accentColor;
+            LayoutFestivalChip();
+            festivalChip.Invalidate();
+            UpdateFestivalTimer();
+            Invalidate(true);
+        }
+
+        private void ConfigureFestivalColors()
+        {
+            Color[] palette;
+            switch (festivalKind)
+            {
+                case FestivalKind.SpringFestival:
+                    bgTop = Color.FromArgb(255, 244, 239); bgBottom = Color.FromArgb(255, 232, 232);
+                    cardFill = Color.FromArgb(255, 251, 246); cardBorder = Color.FromArgb(245, 215, 198);
+                    accentColor = Color.FromArgb(198, 40, 40); accentText = Color.White;
+                    palette = new Color[] { Color.FromArgb(232, 160, 150), Color.FromArgb(242, 188, 140), Color.FromArgb(250, 214, 150), Color.FromArgb(236, 178, 170), Color.FromArgb(224, 150, 150) };
+                    break;
+                case FestivalKind.Halloween:
+                    bgTop = Color.FromArgb(250, 239, 225); bgBottom = Color.FromArgb(243, 231, 247);
+                    cardFill = Color.FromArgb(255, 251, 243); cardBorder = Color.FromArgb(235, 213, 191);
+                    accentColor = Color.FromArgb(196, 92, 22); accentText = Color.White;
+                    palette = new Color[] { Color.FromArgb(210, 165, 225), Color.FromArgb(236, 170, 130), Color.FromArgb(250, 200, 120), Color.FromArgb(220, 160, 200), Color.FromArgb(170, 150, 220) };
+                    break;
+                case FestivalKind.Christmas:
+                    bgTop = Color.FromArgb(236, 247, 242); bgBottom = Color.FromArgb(251, 235, 239);
+                    cardFill = Color.FromArgb(252, 255, 252); cardBorder = Color.FromArgb(204, 228, 214);
+                    accentColor = Color.FromArgb(46, 125, 50); accentText = Color.White;
+                    palette = new Color[] { Color.FromArgb(160, 210, 180), Color.FromArgb(200, 120, 120), Color.FromArgb(240, 190, 140), Color.FromArgb(170, 200, 150), Color.FromArgb(210, 150, 150) };
+                    break;
+                case FestivalKind.AprilFools:
+                    bgTop = Color.FromArgb(252, 238, 250); bgBottom = Color.FromArgb(234, 248, 246);
+                    cardFill = Color.FromArgb(255, 252, 255); cardBorder = Color.FromArgb(233, 205, 233);
+                    accentColor = Color.FromArgb(156, 39, 176); accentText = Color.White;
+                    palette = new Color[] { Color.FromArgb(255, 150, 200), Color.FromArgb(255, 210, 120), Color.FromArgb(150, 220, 240), Color.FromArgb(190, 160, 250), Color.FromArgb(150, 230, 190) };
+                    break;
+                case FestivalKind.NationalDay:
+                    bgTop = Color.FromArgb(255, 242, 234); bgBottom = Color.FromArgb(255, 229, 224);
+                    cardFill = Color.FromArgb(255, 250, 244); cardBorder = Color.FromArgb(246, 210, 193);
+                    accentColor = Color.FromArgb(198, 40, 40); accentText = Color.White;
+                    palette = new Color[] { Color.FromArgb(240, 170, 150), Color.FromArgb(250, 200, 140), Color.FromArgb(240, 150, 130), Color.FromArgb(250, 220, 160), Color.FromArgb(230, 160, 150) };
+                    break;
+                case FestivalKind.MidAutumn:
+                    bgTop = Color.FromArgb(238, 243, 252); bgBottom = Color.FromArgb(255, 246, 227);
+                    cardFill = Color.FromArgb(255, 253, 246); cardBorder = Color.FromArgb(233, 222, 199);
+                    accentColor = Color.FromArgb(155, 107, 32); accentText = Color.White;
+                    palette = new Color[] { Color.FromArgb(170, 190, 235), Color.FromArgb(220, 205, 240), Color.FromArgb(255, 225, 160), Color.FromArgb(250, 200, 140), Color.FromArgb(210, 160, 120) };
+                    break;
+                default:
+                    bgTop = Color.FromArgb(236, 243, 252); bgBottom = Color.FromArgb(247, 241, 251);
+                    cardFill = Color.FromArgb(250, 252, 255); cardBorder = Color.FromArgb(219, 229, 244);
+                    accentColor = Color.FromArgb(79, 112, 214); accentText = Color.White;
+                    palette = new Color[] { Color.FromArgb(159, 195, 234), Color.FromArgb(169, 214, 190), Color.FromArgb(204, 222, 180), Color.FromArgb(239, 217, 169), Color.FromArgb(232, 185, 188) };
+                    break;
+            }
+            barColors = palette;
+            memBar.BarColors = palette;
+            memBar.TrackColor = Mix(cardBorder, cardFill, 0.55f);
+
+            Color neutralFill = Mix(accentColor, Color.White, 0.10f);
+            Color neutralHover = Mix(accentColor, Color.White, 0.18f);
+            Color neutralPressed = Mix(accentColor, Color.White, 0.28f);
+            LiteButton[] neutral = new LiteButton[] { btnHide, btnExit, btnSponsor, btnThanks };
+            for (int i = 0; i < neutral.Length; i++)
+            {
+                neutral[i].BackColor = bgBottom;
+                neutral[i].FillColor = neutralFill;
+                neutral[i].HoverColor = neutralHover;
+                neutral[i].PressedColor = neutralPressed;
+                neutral[i].ForeColor = textColor;
+                neutral[i].Invalidate();
+            }
+            btnOptimize.BackColor = cardFill;
+            btnOptimize.FillColor = accentColor;
+            btnOptimize.HoverColor = Mix(accentColor, Color.Black, 0.88f);
+            btnOptimize.PressedColor = Mix(accentColor, Color.Black, 0.78f);
+            btnOptimize.ForeColor = accentText;
+            btnOptimize.Invalidate();
+            cboLanguage.BackColor = cardFill;
+            cboLanguage.ForeColor = textColor;
+            festivalChip.Accent = accentColor;
+        }
+
+        private static Color Mix(Color a, Color b, float amountA)
+        {
+            float t = Math.Max(0f, Math.Min(1f, amountA));
+            return Color.FromArgb((int)Math.Round(a.R * t + b.R * (1 - t)),
+                (int)Math.Round(a.G * t + b.G * (1 - t)), (int)Math.Round(a.B * t + b.B * (1 - t)));
+        }
+
+        private bool FestivalNeedsTimer()
+        {
+            if (festivalKind == FestivalKind.None || festivalOptions == null) return false;
+            if (festivalKind == FestivalKind.AprilFools) return true;
+            if (festivalOptions.ReduceMotion) return false;
+            if (festivalKind == FestivalKind.Halloween || festivalKind == FestivalKind.NationalDay) return true;
+            return festivalAnimator.ParticleCount > 0;
+        }
+
+        private void UpdateFestivalTimer()
+        {
+            if (festivalTimer == null) return;
+            if (FestivalNeedsTimer())
+            {
+                if (!festivalTimer.Enabled) festivalTimer.Start();
+            }
+            else festivalTimer.Stop();
+        }
+
+        private void OnFestivalTick()
+        {
+            if (IsDisposed || festivalKind == FestivalKind.None || festivalOptions == null) return;
+            festivalAnimator.Update(ClientRectangle);
+            if (festivalKind == FestivalKind.AprilFools)
+            {
+                double shown = festivalAnimator.AprilDisplay(currentPercent, FestivalCalendar.Now);
+                memBar.DisplayOffsetPercent = shown - currentPercent;
+                memBar.Invalidate();
+            }
+            if (!FestivalNeedsTimer()) festivalTimer.Stop();
+            Invalidate();
+        }
+
+        private Rectangle MoonRect()
+        {
+            int lw = LiteLoc.IsEnglish ? 580 : 460;
+            return R(lw - 92, 78, 74, 74);
+        }
+
+        private void HandleFestivalClick(Point p)
+        {
+            if (festivalKind == FestivalKind.None || festivalOptions == null) return;
+            if (festivalKind == FestivalKind.MidAutumn && MoonRect().Contains(p))
+            {
+                festivalAnimator.SpawnOsmanthus(p, ClientRectangle);
+                FestivalCardForm.ShowCard(this, festivalKind, LiteLoc.IsEnglish);
+                if (!festivalOptions.ReduceMotion) festivalTimer.Start();
+                Invalidate();
+                return;
+            }
+            if (festivalKind == FestivalKind.Christmas)
+            {
+                festivalAnimator.SpawnSnow(p, ClientRectangle);
+                if (!festivalOptions.ReduceMotion) festivalTimer.Start();
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button == MouseButtons.Left) HandleFestivalClick(e.Location);
         }
 
         // 运行时从中文切到英文窗口会变宽；若超出工作区则把窗口移回屏幕内。
@@ -506,6 +797,7 @@ namespace MemOptLite
             long used = Math.Max(0, total - avail);
             lblMemoryInfo.Text = LiteLoc.F("main.memInfo", MemoryOptimizer.FormatSize(used),
                 MemoryOptimizer.FormatSize(avail), MemoryOptimizer.FormatSize(total));
+            currentPercent = st.UsedPercent;
             memBar.Percent = st.UsedPercent;
             memBar.Invalidate();
             if (st.UsedPercent >= ctx.Settings.ThresholdPercent)
@@ -558,11 +850,31 @@ namespace MemOptLite
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
             using (LinearGradientBrush bg = new LinearGradientBrush(ClientRectangle,
-                Color.FromArgb(236, 243, 252), Color.FromArgb(247, 241, 251), 90f))
+                bgTop, bgBottom, 90f))
                 g.FillRectangle(bg, ClientRectangle);
+            bool en = LiteLoc.IsEnglish;
+            if (festivalKind != FestivalKind.None)
+            {
+                GraphicsState state = g.Save();
+                g.ScaleTransform(scale, scale);
+                festivalAnimator.PaintBackdrop(g, new Rectangle(0, 0, (int)Math.Round(ClientSize.Width / scale), (int)Math.Round(ClientSize.Height / scale)), en);
+                g.Restore(state);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+            }
             DrawCard(g, cardUsage);
             DrawCard(g, cardAuto);
             DrawCard(g, cardStartup);
+            if (festivalKind == FestivalKind.MidAutumn)
+            {
+                GraphicsState ms = g.Save();
+                g.ScaleTransform(scale, scale);
+                festivalAnimator.PaintMoon(g, new Rectangle(0, 0,
+                    (int)Math.Round(ClientSize.Width / scale), (int)Math.Round(ClientSize.Height / scale)));
+                g.Restore(ms);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+            }
+            if (festivalKind != FestivalKind.None)
+                festivalAnimator.Paint(g, ClientRectangle, en, RectangleF.Empty, RectangleF.Empty);
             base.OnPaint(e);
         }
 
@@ -574,10 +886,10 @@ namespace MemOptLite
             using (SolidBrush sb = new SolidBrush(Color.FromArgb(18, 60, 92, 150)))
                 g.FillPath(sb, sp);
             using (GraphicsPath p = LiteDraw.RoundRect(r, S(14)))
-            using (SolidBrush b = new SolidBrush(Color.FromArgb(250, 252, 255)))
+            using (SolidBrush b = new SolidBrush(cardFill))
                 g.FillPath(b, p);
             using (GraphicsPath p = LiteDraw.RoundRect(r, S(14)))
-            using (Pen pen = new Pen(Color.FromArgb(219, 229, 244), Math.Max(1f, scale)))
+            using (Pen pen = new Pen(cardBorder, Math.Max(1f, scale)))
                 g.DrawPath(pen, p);
         }
 

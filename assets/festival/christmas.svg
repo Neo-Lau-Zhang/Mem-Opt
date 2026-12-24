@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Christmas">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102c33"/><stop offset="1" stop-color="#1b4650"/>
+    </linearGradient>
+    <linearGradient id="tree" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a9c72"/><stop offset="1" stop-color="#155a4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="54" fill="url(#night)"/>
+  <circle cx="128" cy="132" r="100" fill="#6ed0c2" opacity="0.08"/>
+  <path d="M128 34 l9 22 23 2 -18 15 6 23 -20 -13 -20 13 6 -23 -18 -15 23 -2z" fill="#ffd15c"/>
+  <g fill="url(#tree)">
+    <path d="M128 62 L78 130 H178 Z"/><path d="M128 102 L64 174 H192 Z"/><path d="M128 144 L52 218 H204 Z"/>
+  </g>
+  <rect x="118" y="212" width="20" height="26" rx="4" fill="#8d5e3e"/>
+  <g fill="#ffd15c"><circle cx="110" cy="116" r="4"/><circle cx="146" cy="146" r="4"/><circle cx="102" cy="186" r="4"/><circle cx="156" cy="190" r="4"/></g>
+  <g fill="#e95d58"><circle cx="134" cy="92" r="4"/><circle cx="84" cy="160" r="4"/><circle cx="174" cy="166" r="4"/></g>
+  <g stroke="#e8fbff" stroke-width="2.6" stroke-linecap="round" opacity="0.85">
+    <path d="M50 50 v16 M42 58 h16"/><path d="M204 44 v16 M196 52 h16"/><path d="M214 112 v12 M208 118 h12"/><path d="M44 122 v12 M38 128 h12"/>
+  </g>
+  <path d="M26 234 Q76 224 126 234 T230 234 V256 H26Z" fill="#eafcff" opacity="0.9"/>
+</svg>

@@ -455,7 +455,7 @@ namespace MemOptSetup
                 g.DrawString(L("MemOpt 安装程序", "MemOpt Setup"), tf, tb, P(90, 20));
             using (Font sf = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point))
             using (SolidBrush sb = new SolidBrush(Color.FromArgb(190, 225, 242, 250)))
-                g.DrawString(L("轻量、安静的后台内存优化工具 · v1.0.0", "Quiet background memory optimizer · v1.0.0"), sf, sb, P(92, 54));
+                g.DrawString(L("轻量、安静的后台内存优化工具 · v1.0.2", "Quiet background memory optimizer · v1.0.2"), sf, sb, P(92, 54));
         }
 
         private Label MakeLabel(string text, int x, int y, int w, int h)

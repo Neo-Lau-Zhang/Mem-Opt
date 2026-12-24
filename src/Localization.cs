@@ -417,6 +417,9 @@ namespace MemOpt
 
             // 英文界面补充：托盘、高级与维护、系统工具动态文案
             Add("设置…", "Settings…");
+            Add("节日彩蛋…", "Festival Extras…");
+            Add("节日彩蛋", "Festival Extras");
+            Add("节日", "Festivals");
             Add("% 达", "% for");
             Add("自动优化释放达到", "Notify when auto-optimize frees at least");
             Add("手动优化、锁屏/唤醒和每日计划仍会按需执行。", "Manual optimize, lock/unlock and the daily schedule still run when needed.");

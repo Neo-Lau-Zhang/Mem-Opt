@@ -2,8 +2,8 @@
 <!-- 声明 XML 版本和字符编码；清单使用 UTF-8 编码便于系统读取。 -->
 <!-- assembly 是清单的根节点：manifestVersion 表示清单版本，xmlns 指定 Windows 程序集清单命名空间。 -->
 <assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
-  <!-- assemblyIdentity 唯一标识此应用清单：版本号是 1.0.0.0，应用内部名称为 MemOpt.app。 -->
-  <assemblyIdentity version="1.0.0.0" name="MemOpt.app" />
+  <!-- assemblyIdentity 唯一标识此应用清单：版本号是 1.0.2.0，应用内部名称为 MemOpt.app。 -->
+  <assemblyIdentity version="1.0.2.0" name="MemOpt.app" />
   <!-- trustInfo 描述应用启动时所需的信任和权限信息。 -->
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <!-- security 节包含应用所请求的操作系统安全权限。 -->

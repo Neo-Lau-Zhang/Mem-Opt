@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Halloween">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#20142e"/><stop offset="1" stop-color="#38214d"/>
+    </linearGradient>
+    <linearGradient id="pumpkin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffad4a"/><stop offset="1" stop-color="#d3641d"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="54" fill="url(#night)"/>
+  <circle cx="158" cy="76" r="46" fill="#ffd583" opacity="0.92"/>
+  <g fill="none" stroke="#c8b3df" stroke-width="2" opacity="0.6">
+    <path d="M0 34 L64 0 M22 0 L0 22 M0 58 L88 0 M0 84 L110 0"/>
+    <path d="M256 28 L206 0 M236 0 L256 24 M256 54 L228 0"/>
+  </g>
+  <path d="M58 132 C58 112 70 104 85 104 C96 104 103 110 108 118 C116 104 130 98 144 104 C160 110 168 126 164 148 C198 154 208 200 178 220 C158 232 94 232 74 220 C42 200 48 152 58 132 Z" fill="url(#pumpkin)"/>
+  <g fill="#2b1636">
+    <path d="M76 162 l24 -18 4 24z"/><path d="M182 162 l-24 -18 -4 24z"/>
+    <path d="M78 190 q32 28 64 0 l-10 17 -12 -11 -10 12 -10 -12 -12 11z"/>
+  </g>
+  <path d="M108 118 q8 -22 16 0" fill="#4e7d45"/>
+  <g fill="#ffd583"><circle cx="54" cy="54" r="2.6"/><circle cx="214" cy="122" r="2.4"/><circle cx="46" cy="224" r="2.2"/></g>
+</svg>

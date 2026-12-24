@@ -1,7 +1,10 @@
 using System;
+using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.Threading;
 using System.Windows.Forms;
+using MemOpt.Shared;
 
 namespace MemOptLite
 {
@@ -14,6 +17,7 @@ namespace MemOptLite
         private readonly ToolStripMenuItem openItem;
         private readonly ToolStripMenuItem optItem;
         private readonly ToolStripMenuItem autoItem;
+        private readonly ToolStripMenuItem festivalItem;
         private readonly ToolStripMenuItem exitItem;
         private readonly System.Windows.Forms.Timer ticker;
         private readonly MainForm form;
@@ -22,6 +26,9 @@ namespace MemOptLite
         private bool trayHideNoticeShown;
         private OptimizationResult lastResult;
         private DateTime lastOptimizeLocal = DateTime.MinValue;
+        private FestivalDialog festivalDialog;
+        private DateTime lastFestivalDay = DateTime.MinValue;
+        private bool festivalChecked;
 
         public bool Exiting { get { return exiting; } }
         public Settings Settings { get { return settings; } }
@@ -63,6 +70,8 @@ namespace MemOptLite
             autoItem.CheckOnClick = true;
             autoItem.Checked = settings.AutoOptimize;
             autoItem.CheckedChanged += delegate { SetAutoOptimize(autoItem.Checked); };
+            festivalItem = new ToolStripMenuItem();
+            festivalItem.Click += delegate { OpenFestivalSettings(); };
             exitItem = new ToolStripMenuItem();
             exitItem.Click += delegate { ExitApp(); };
             menu.Items.Add(openItem);
@@ -70,6 +79,7 @@ namespace MemOptLite
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(autoItem);
             menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(festivalItem);
             menu.Items.Add(exitItem);
             tray.ContextMenuStrip = menu;
             tray.DoubleClick += delegate { ShowMain(); };
@@ -104,7 +114,60 @@ namespace MemOptLite
             openItem.Text = LiteLoc.T("tray.open");
             optItem.Text = LiteLoc.T("tray.optimizeNow");
             autoItem.Text = LiteLoc.T("tray.auto");
+            festivalItem.Text = LiteLoc.T("tray.festival");
             exitItem.Text = LiteLoc.T("tray.exit");
+        }
+
+        // 打开与完整版共用的节日彩蛋设置窗口；保存后立即刷新主题、入口和托盘行为。
+        public void OpenFestivalSettings()
+        {
+            FestivalOptions source = settings.Festival ?? new FestivalOptions();
+            using (FestivalSettingsForm dlg = new FestivalSettingsForm(source, LiteLoc.IsEnglish))
+            {
+                IWin32Window owner = (form != null && !form.IsDisposed && form.Visible) ? (IWin32Window)form : null;
+                if (dlg.ShowDialog(owner) == DialogResult.OK)
+                {
+                    settings.Festival = dlg.Result;
+                    settings.Save();
+                    if (form != null && !form.IsDisposed)
+                    {
+                        form.ApplyFestivalSettings();
+                        form.RefreshFromSettings();
+                    }
+                    lastFestivalDay = DateTime.MinValue;
+                }
+            }
+        }
+
+        private void ShowHalloweenDialogIfNeeded()
+        {
+            if (festivalChecked || festivalDialog != null) return;
+            FestivalOptions o = settings.Festival ?? new FestivalOptions();
+            if (FestivalCalendar.Active(FestivalCalendar.Now, o) != FestivalKind.Halloween) return;
+            string today = FestivalCalendar.Now.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (string.Equals(o.HalloweenDismissDate, today, StringComparison.Ordinal)) return;
+            festivalChecked = true;
+            festivalDialog = new FestivalDialog(LiteLoc.IsEnglish, SponsorDirectory.SponsorPage, o.HalloweenWhitelist,
+                delegate
+                {
+                    settings.Festival.HalloweenDismissDate = today;
+                    settings.Save();
+                },
+                delegate(string url)
+                {
+                    try
+                    {
+                        ProcessStartInfo psi = new ProcessStartInfo();
+                        psi.FileName = url;
+                        psi.UseShellExecute = true;
+                        Process.Start(psi);
+                    }
+                    catch { }
+                });
+            festivalDialog.FormClosed += delegate { festivalDialog = null; };
+            IWin32Window owner = (form != null && !form.IsDisposed && form.Visible) ? (IWin32Window)form : null;
+            festivalDialog.Show(owner);
+            festivalDialog.Activate();
         }
 
         // 切换界面语言：立即保存到 ini，并通过 LiteLoc 通知所有已创建的界面刷新。
@@ -212,6 +275,14 @@ namespace MemOptLite
 
         private void OnTick()
         {
+            DateTime today = FestivalCalendar.Now.Date;
+            if (today != lastFestivalDay)
+            {
+                lastFestivalDay = today;
+                festivalChecked = false;
+                if (form != null && !form.IsDisposed) form.ApplyFestivalSettings();
+            }
+            if (festivalDialog == null) ShowHalloweenDialogIfNeeded();
             if (form.Visible && form.WindowState != FormWindowState.Minimized)
             {
                 try { form.UpdateStats(MemoryOptimizer.GetStatus()); } catch { }
@@ -239,6 +310,7 @@ namespace MemOptLite
             LiteLoc.LanguageChanged -= OnLanguageChanged;
             try { ticker.Stop(); } catch { }
             try { tray.Visible = false; tray.Dispose(); } catch { }
+            try { if (festivalDialog != null && !festivalDialog.IsDisposed) festivalDialog.Close(); } catch { }
             try { form.Close(); } catch { }
             Application.Exit();
         }

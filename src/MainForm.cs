@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Windows.Forms;
+using MemOpt.Shared;
 
 namespace MemOpt
 {
@@ -55,6 +56,10 @@ namespace MemOpt
         private bool englishLayout;
         private OptimizationResult lastResult;
         private readonly Font chipFont = new Font(FontName, 8.5F, FontStyle.Regular, GraphicsUnit.Point);
+        private readonly FestivalAnimator festivalAnimator = new FestivalAnimator();
+        private readonly Timer festivalTimer;
+        private FestivalOptions festivalOptions;
+        private FestivalKind festivalKind = FestivalKind.None;
 
         public MainForm(TrayAppContext context)
         {
@@ -76,6 +81,9 @@ namespace MemOpt
             glow = new MouseGlow(this);
             glow.Attach(this);
             blurBackdrop = new BlurBackdrop();
+            festivalTimer = new Timer();
+            festivalTimer.Interval = 33;
+            festivalTimer.Tick += delegate { OnFestivalTick(); };
             ApplyViewSettings();
         }
 
@@ -301,7 +309,16 @@ namespace MemOpt
         {
             if (IsDisposed) return;
             Settings s = ctx.Settings;
-            pal = ThemePalette.ForSettings(s);
+            festivalOptions = s.Festival ?? new FestivalOptions();
+            festivalKind = FestivalCalendar.Active(FestivalCalendar.Now, festivalOptions);
+            pal = ThemePalette.ForSettings(s).WithFestival(festivalKind);
+            festivalAnimator.Configure(festivalKind, festivalOptions.ReduceMotion, false, pal.Theme == UiTheme.Dark);
+            memBar.DisplayOffsetPercent = 0;
+            if (festivalTimer != null)
+            {
+                if (FestivalNeedsTimer()) festivalTimer.Start();
+                else festivalTimer.Stop();
+            }
             BackColor = pal.BackgroundTop;
             // 磨砂玻璃材质带一点整体透明度；普通浅色/深色保持完全不透明。
             Opacity = pal.IsFrosted ? pal.WindowOpacity : 1.0;
@@ -416,6 +433,14 @@ namespace MemOpt
             if (backdrop != null) g.DrawImageUnscaled(backdrop, 0, 0);
             g.SmoothingMode = SmoothingMode.AntiAlias;
             float u = UiScale.Factor;
+            if (festivalKind != FestivalKind.None)
+            {
+                GraphicsState fstate = g.Save();
+                g.ScaleTransform(u, u);
+                festivalAnimator.PaintBackdrop(g, new Rectangle(0, 0, englishLayout ? 640 : 480, 616), Loc.English);
+                g.Restore(fstate);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+            }
 
             float lw = englishLayout ? 640f : 480f;
             SurfacePainter.DrawLogo(g, UiScale.RectF(24f, 22f, 40f, 40f), pal);
@@ -464,7 +489,8 @@ namespace MemOpt
                 chipFg = pal.StatusDangerText;
             }
             float chipW = englishLayout ? 136f : 88f;
-            RectangleF chip = UiScale.RectF(lw - 40f - chipW, 100f, chipW, 24f);
+            float chipShift = festivalKind == FestivalKind.MidAutumn ? 68f : 0f;
+            RectangleF chip = UiScale.RectF(lw - 40f - chipW - chipShift, 100f, chipW, 24f);
             using (SolidBrush cb = new SolidBrush(chipBg))
             {
                 DrawUtil.FillRound(g, cb, chip, 12f * u);
@@ -495,6 +521,100 @@ namespace MemOpt
                 {
                     g.FillEllipse(dotBrush, UiScale.F(32f), UiScale.F(422f), UiScale.F(6f), UiScale.F(6f));
                 }
+            }
+
+            if (festivalKind != FestivalKind.None)
+            {
+                RectangleF badge = FestivalBadgeRect();
+                RectangleF moon = MoonRect();
+                if (festivalKind == FestivalKind.MidAutumn)
+                {
+                    GraphicsState ms = g.Save();
+                    g.ScaleTransform(u, u);
+                    festivalAnimator.PaintMoon(g, new Rectangle(0, 0, englishLayout ? 640 : 480, 616));
+                    g.Restore(ms);
+                    g.SmoothingMode = SmoothingMode.AntiAlias;
+                }
+                festivalAnimator.Paint(g, ClientRectangle, Loc.English, badge, moon);
+            }
+        }
+
+        private RectangleF MoonRect()
+        {
+            float lw = englishLayout ? 640f : 480f;
+            return UiScale.RectF(lw - 92f, 78f, 74f, 74f);
+        }
+
+        private RectangleF FestivalBadgeLogicalRect()
+        {
+            float lw = englishLayout ? 640f : 480f;
+            float bw = englishLayout ? 152f : 90f;
+            return new RectangleF(lw - 138f - bw, 42f, bw, 24f);
+        }
+
+        private RectangleF FestivalBadgeRect()
+        {
+            RectangleF r = FestivalBadgeLogicalRect();
+            return UiScale.RectF(r.X, r.Y, r.Width, r.Height);
+        }
+
+        private void OnFestivalTick()
+        {
+            if (IsDisposed || festivalKind == FestivalKind.None) return;
+            festivalAnimator.Update(ClientRectangle);
+            if (festivalKind == FestivalKind.AprilFools)
+            {
+                double shown = festivalAnimator.AprilDisplay(currentPercent, FestivalCalendar.Now);
+                memBar.DisplayOffsetPercent = shown - currentPercent;
+            }
+            if (!FestivalNeedsTimer()) festivalTimer.Stop();
+            Invalidate();
+        }
+
+        private bool FestivalNeedsTimer()
+        {
+            if (festivalKind == FestivalKind.None || festivalOptions == null || festivalOptions.ReduceMotion) return false;
+            if (festivalKind == FestivalKind.Halloween || festivalKind == FestivalKind.NationalDay || festivalKind == FestivalKind.AprilFools) return true;
+            return festivalAnimator.FireworksActive || festivalAnimator.ParticleCount > 0;
+        }
+
+        /// <summary>日期跨天或节日配置变化时调用，仅在生效节日变化时重新构建外观。</summary>
+        public void RefreshFestivalDate()
+        {
+            if (IsDisposed) return;
+            FestivalOptions o = ctx.Settings.Festival ?? new FestivalOptions();
+            if (FestivalCalendar.Active(FestivalCalendar.Now, o) != festivalKind) ApplyViewSettings();
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left || festivalKind == FestivalKind.None) return;
+            RectangleF badge = FestivalBadgeRect();
+            if (badge.Contains(e.Location))
+            {
+                ctx.OpenFestivalSettings();
+                return;
+            }
+            if (festivalKind == FestivalKind.MidAutumn && MoonRect().Contains(e.Location))
+            {
+                festivalAnimator.SpawnOsmanthus(e.Location, ClientRectangle);
+                FestivalCardForm.ShowCard(this, festivalKind, Loc.English);
+                if (!festivalOptions.ReduceMotion) festivalTimer.Start();
+                Invalidate();
+                return;
+            }
+            if (festivalKind == FestivalKind.Christmas)
+            {
+                festivalAnimator.SpawnSnow(e.Location, ClientRectangle);
+                if (!festivalOptions.ReduceMotion) festivalTimer.Start();
+                Invalidate();
+                return;
+            }
+            if (festivalAnimator.FireworksActive)
+            {
+                festivalAnimator.SkipFireworks();
+                Invalidate();
             }
         }
 
@@ -620,6 +740,7 @@ namespace MemOpt
             {
                 if (glow != null) glow.Dispose();
                 if (blurBackdrop != null) blurBackdrop.Dispose();
+                if (festivalTimer != null) { festivalTimer.Stop(); festivalTimer.Dispose(); }
                 if (backdrop != null)
                 {
                     backdrop.Dispose();

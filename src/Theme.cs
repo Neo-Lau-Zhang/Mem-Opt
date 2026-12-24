@@ -5,6 +5,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using MemOpt.Shared;
 
 namespace MemOpt
 {
@@ -215,6 +216,132 @@ namespace MemOpt
         {
             ThemePalette p = (ThemePalette)MemberwiseClone();
             p.BarPastel = (Color[])BarPastel.Clone();
+            return p;
+        }
+
+        /// <summary>返回叠加了节日配色的独立调色板；None 返回原调色板。</summary>
+        public ThemePalette WithFestival(FestivalKind kind)
+        {
+            if (kind == FestivalKind.None) return this;
+            ThemePalette p = CopyForSettings();
+            bool dark = p.Theme == UiTheme.Dark;
+            switch (kind)
+            {
+                case FestivalKind.SpringFestival:
+                    if (dark)
+                    {
+                        p.BackgroundTop = C(0x241818); p.BackgroundBottom = C(0x1A1214);
+                        p.Blob1 = C(0x6B2C2B); p.Blob2 = C(0x5B3A24); p.Blob3 = C(0x4B2020);
+                        p.CardFill = C(0x2F2325); p.CardFillAlt = C(0x332A2A);
+                        p.CardBorder = C(0x5A4547);
+                        p.BarPastel = new Color[] { C(0xE88F86), C(0xEFB27D), C(0xF4D180), C(0xE9B0C0) };
+                    }
+                    else
+                    {
+                        p.BackgroundTop = C(0xFFF5EE); p.BackgroundBottom = C(0xFFE8E4);
+                        p.Blob1 = C(0xFFD6AE); p.Blob2 = C(0xFFB4AE); p.Blob3 = C(0xFFE08A);
+                        p.CardFill = C(0xFFFDF8); p.CardFillAlt = C(0xFFF4EA);
+                        p.Accent = C(0xE2574C); p.AccentDark = C(0xC8433A); p.AccentText = Color.White;
+                        p.AccentSoft = C(0xFCE3DD);
+                        p.BarPastel = new Color[] { C(0xF0998F), C(0xF2B37E), C(0xF6D27A), C(0xF7B7C4) };
+                    }
+                    break;
+                case FestivalKind.Halloween:
+                    if (dark)
+                    {
+                        p.BackgroundTop = C(0x1E1526); p.BackgroundBottom = C(0x151020);
+                        p.Blob1 = C(0x5A2E1F); p.Blob2 = C(0x3C2A5E); p.Blob3 = C(0x4A2352);
+                        p.CardFill = C(0x2A2034); p.CardFillAlt = C(0x2E2439);
+                        p.CardBorder = C(0x52405F);
+                        p.BarPastel = new Color[] { C(0xF2A44E), C(0xB899E0), C(0xF4C66A), C(0xF2B8D8) };
+                    }
+                    else
+                    {
+                        p.BackgroundTop = C(0xFFF5EB); p.BackgroundBottom = C(0xF2E9F8);
+                        p.Blob1 = C(0xFFC98E); p.Blob2 = C(0xD6B5F0); p.Blob3 = C(0xFFB36B);
+                        p.CardFill = C(0xFFFCF9); p.CardFillAlt = C(0xFBF3FA);
+                        p.Accent = C(0xE27D22); p.AccentDark = C(0xC96712); p.AccentText = Color.White;
+                        p.AccentSoft = C(0xFBE6D2);
+                        p.BarPastel = new Color[] { C(0xF2A44E), C(0xB899E0), C(0xF4C66A), C(0xF2B8D8) };
+                    }
+                    break;
+                case FestivalKind.Christmas:
+                    if (dark)
+                    {
+                        p.BackgroundTop = C(0x16201F); p.BackgroundBottom = C(0x111817);
+                        p.Blob1 = C(0x3E2528); p.Blob2 = C(0x1E3E31); p.Blob3 = C(0x3A3120);
+                        p.CardFill = C(0x222C2C); p.CardFillAlt = C(0x263232);
+                        p.CardBorder = C(0x3D5550);
+                        p.BarPastel = new Color[] { C(0xE88888), C(0x8CCCA8), C(0xF1D691), C(0xE7B4A8) };
+                    }
+                    else
+                    {
+                        p.BackgroundTop = C(0xFFF3F1); p.BackgroundBottom = C(0xEEF7F1);
+                        p.Blob1 = C(0xF5B7B7); p.Blob2 = C(0xB5DCC4); p.Blob3 = C(0xF6D58F);
+                        p.CardFill = C(0xFFFDFD); p.CardFillAlt = C(0xF8FAF8);
+                        p.Accent = C(0xD34B4B); p.AccentDark = C(0xB83C3C); p.AccentText = Color.White;
+                        p.AccentSoft = C(0xF8DCDC);
+                        p.BarPastel = new Color[] { C(0xE88888), C(0x8CCCA8), C(0xF1D691), C(0xE7B4A8) };
+                    }
+                    break;
+                case FestivalKind.NationalDay:
+                    if (dark)
+                    {
+                        p.BackgroundTop = C(0x24181A); p.BackgroundBottom = C(0x1A1012);
+                        p.Blob1 = C(0x5A2525); p.Blob2 = C(0x5A3520); p.Blob3 = C(0x40222A);
+                        p.CardFill = C(0x2E2224); p.CardFillAlt = C(0x31282A);
+                        p.CardBorder = C(0x5C4548);
+                        p.BarPastel = new Color[] { C(0xE98888), C(0xF0B07A), C(0xF2D17A), C(0xE9A0B4) };
+                    }
+                    else
+                    {
+                        p.BackgroundTop = C(0xFFF3EC); p.BackgroundBottom = C(0xFFE8E1);
+                        p.Blob1 = C(0xF6C1AC); p.Blob2 = C(0xF2A4A4); p.Blob3 = C(0xF8D88C);
+                        p.CardFill = C(0xFFFDF9); p.CardFillAlt = C(0xFFF5EE);
+                        p.Accent = C(0xDF3E3E); p.AccentDark = C(0xC63131); p.AccentText = Color.White;
+                        p.AccentSoft = C(0xF9DAD8);
+                        p.BarPastel = new Color[] { C(0xE98888), C(0xF0B07A), C(0xF2D17A), C(0xE9A0B4) };
+                    }
+                    break;
+                case FestivalKind.MidAutumn:
+                    if (dark)
+                    {
+                        p.BackgroundTop = C(0x151B33); p.BackgroundBottom = C(0x0E1324);
+                        p.Blob1 = C(0x343C69); p.Blob2 = C(0x1C3A4A); p.Blob3 = C(0x4A412A);
+                        p.CardFill = C(0x1E253D); p.CardFillAlt = C(0x242C46);
+                        p.CardBorder = C(0x3E4A70);
+                        p.BarPastel = new Color[] { C(0xE6C783), C(0xA9C4E8), C(0xF2D49A), C(0xD7C3E6) };
+                    }
+                    else
+                    {
+                        p.BackgroundTop = C(0xFAF5EC); p.BackgroundBottom = C(0xEEF2FA);
+                        p.Blob1 = C(0xEBD7AE); p.Blob2 = C(0xC9D8F2); p.Blob3 = C(0xE6D9F4);
+                        p.CardFill = C(0xFFFDFA); p.CardFillAlt = C(0xF4F6FC);
+                        p.BarPastel = new Color[] { C(0xE6C783), C(0xA9C4E8), C(0xF2D49A), C(0xD7C3E6) };
+                    }
+                    break;
+                case FestivalKind.AprilFools:
+                    if (dark)
+                    {
+                        p.BackgroundTop = C(0x201B2A); p.BackgroundBottom = C(0x171723);
+                        p.Blob1 = C(0x4A2256); p.Blob2 = C(0x1E4A45); p.Blob3 = C(0x4B3E1E);
+                        p.CardFill = C(0x292334); p.CardFillAlt = C(0x2B2A3E);
+                        p.CardBorder = C(0x4D4364);
+                        p.BarPastel = new Color[] { C(0xF09AD2), C(0x8EDDC7), C(0xF4D56E), C(0xE8A7EF) };
+                    }
+                    else
+                    {
+                        p.BackgroundTop = C(0xFDF4FB); p.BackgroundBottom = C(0xEEF9F5);
+                        p.Blob1 = C(0xF7B8DE); p.Blob2 = C(0xAEE8D8); p.Blob3 = C(0xF7E08A);
+                        p.CardFill = C(0xFFFDFF); p.CardFillAlt = C(0xF3FBF9);
+                        p.Accent = C(0xC247B0); p.AccentDark = C(0xA23895); p.AccentText = Color.White;
+                        p.AccentSoft = C(0xF6DDF3);
+                        p.BarPastel = new Color[] { C(0xF09AD2), C(0x8EDDC7), C(0xF4D56E), C(0xE8A7EF) };
+                    }
+                    break;
+            }
+            p.CardGlassFill = WithAlpha(p.CardFill, p.CardGlassFill.A);
+            p.CardGlassAltFill = WithAlpha(p.CardFillAlt, p.CardGlassAltFill.A);
             return p;
         }
 

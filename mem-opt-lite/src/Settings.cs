@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using MemOpt.Shared;
 
 namespace MemOptLite
 {
@@ -15,6 +16,8 @@ namespace MemOptLite
         public long LastOptimizeUtcTicks = 0;
         // 界面语言：zh-CN（默认，兼容旧配置）或 en-US。
         public string Language = LiteLoc.Chinese;
+        // 节日彩蛋与主题配置（与完整版共用键名与默认值）。
+        public FestivalOptions Festival = new FestivalOptions();
 
         public static string FilePath
         {
@@ -43,6 +46,7 @@ namespace MemOptLite
                     if (eq <= 0) continue;
                     string key = line.Substring(0, eq).Trim();
                     string value = line.Substring(eq + 1).Trim();
+                    if (FestivalConfig.TryParse(key, value, s.Festival)) continue;
                     if (key.Equals("AutoOptimize", StringComparison.OrdinalIgnoreCase))
                     {
                         s.AutoOptimize = value == "1" || value.Equals("True", StringComparison.OrdinalIgnoreCase);
@@ -94,6 +98,7 @@ namespace MemOptLite
                 sb.AppendLine("StartupInitialized=" + (StartupInitialized ? "True" : "False"));
                 sb.AppendLine("LastOptimizeUtcTicks=" + LastOptimizeUtcTicks.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine("Language=" + LiteLoc.Normalize(Language));
+                foreach (string line in FestivalConfig.Lines(Festival)) sb.AppendLine(line);
                 File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
             }
             catch { }

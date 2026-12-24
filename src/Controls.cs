@@ -244,6 +244,7 @@ namespace MemOpt
     {
         private double percent;
         private double displayedPercent;
+        private double displayOffsetPercent;
         private bool hasDisplayed;
         private bool animateChanges = true;
         private readonly Timer animTimer;
@@ -291,6 +292,18 @@ namespace MemOpt
         public double DisplayedPercent
         {
             get { return displayedPercent; }
+        }
+
+        /// <summary>仅影响绘制位置的节日视觉偏移，不改变真实百分比。</summary>
+        public double DisplayOffsetPercent
+        {
+            get { return displayOffsetPercent; }
+            set
+            {
+                if (Math.Abs(displayOffsetPercent - value) < 0.001) return;
+                displayOffsetPercent = value;
+                Invalidate();
+            }
         }
 
         /// <summary>开启后数值变化会平滑滑向新值；关闭时立即跳到新值。</summary>
@@ -353,7 +366,8 @@ namespace MemOpt
         {
             base.OnPaintBackground(e);
             float u = UiScale.Factor;
-            BarRenderer.Paint(e.Graphics, new RectangleF(1f * u, 1f * u, Width - 2f * u, Height - 2f * u), displayedPercent, style, palette);
+            double paintPercent = Math.Max(0.0, Math.Min(100.0, displayedPercent + displayOffsetPercent));
+            BarRenderer.Paint(e.Graphics, new RectangleF(1f * u, 1f * u, Width - 2f * u, Height - 2f * u), paintPercent, style, palette);
         }
 
         protected override void Dispose(bool disposing)

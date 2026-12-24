@@ -44,6 +44,7 @@ namespace MemOpt
         private SoftButton btnReset;
         private SoftButton btnApply;
         private SoftButton btnDone;
+        private SoftButton btnFestival;
 
         private Label lblTitle;
         private Label lblSubtitle;
@@ -349,6 +350,15 @@ namespace MemOpt
                 }
             };
 
+            btnFestival = MakeButton("节日彩蛋…", 358, 870, 150, 32, SoftButtonKind.Secondary);
+            btnFestival.Font = new Font(FontName, 9F, FontStyle.Regular, GraphicsUnit.Point);
+            btnFestival.TabIndex = 41;
+            btnFestival.Click += delegate
+            {
+                ApplyPendingSliders();
+                ctx.OpenFestivalSettings();
+            };
+
             // 非管理员身份运行时（仅可能出现在测试场景），禁用需要提权的选项。
             bool isAdmin = MemoryOptimizer.IsAdministrator();
             chkAdmin.Enabled = isAdmin;
@@ -391,7 +401,7 @@ namespace MemOpt
                 lblInterval, numInterval, lblIntervalSuffix,
                 lblMinCaption, numMinMb, lblMinSuffix,
                 chkAdmin,
-                lblSysHeading, lblSysHint, chkStartup,
+                lblSysHeading, lblSysHint, chkStartup, btnFestival,
                 btnReset, btnApply, lblApplyState, btnDone
             });
             AcceptButton = btnDone;
@@ -475,7 +485,8 @@ namespace MemOpt
             chkAdmin.Bounds = UiScale.Rect(44, 792, w - 88, 24);
             lblSysHeading.Bounds = UiScale.Rect(44, 848, 200, 20);
             lblSysHint.Bounds = UiScale.Rect(w - 44 - (en ? 300 : 184), 849, en ? 300 : 184, 18);
-            chkStartup.Bounds = UiScale.Rect(44, 874, w - 88, 24);
+            chkStartup.Bounds = UiScale.Rect(44, 874, w - 88 - 160, 24);
+            btnFestival.Bounds = UiScale.Rect(w - 44 - 150, 870, 150, 32);
             if (en)
             {
                 btnReset.Bounds = UiScale.Rect(24, 922, 132, 40);

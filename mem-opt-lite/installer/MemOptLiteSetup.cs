@@ -454,7 +454,7 @@ namespace MemOptLiteSetup
                 g.DrawString(L("MemOpt Lite 安装程序", "MemOpt Lite Setup"), tf, tb, P(90, 20));
             using (Font sf = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point))
             using (SolidBrush sb = new SolidBrush(Color.FromArgb(190, 225, 242, 250)))
-                g.DrawString(L("极简内存优化工具 · Lite v1.0.0", "Minimal memory optimizer · Lite v1.0.0"), sf, sb, P(92, 54));
+                g.DrawString(L("极简内存优化工具 · Lite v1.0.2", "Minimal memory optimizer · Lite v1.0.2"), sf, sb, P(92, 54));
         }
 
         private Label MakeLabel(string text, int x, int y, int w, int h)

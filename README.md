@@ -2,8 +2,8 @@
 
 `MemOpt` 是一个轻量、安静、可常驻系统托盘的 **Windows 内存优化工具家族**，包含两个可独立安装、可同时运行的版本：
 
-- **MemOpt（完整版）**：功能齐全的后台内存优化工具，含主题与磨砂玻璃、多语言、全局快捷键、夜间免打扰、精细进程策略、自定义预设、优化历史趋势、诊断修复与更新检查等。
-- **MemOpt Lite（极简版）**：只保留三件核心事 —— **立即优化、自动优化、开机管理员自启**，另附带赞助与鸣谢榜单。
+- **MemOpt（完整版）**：功能齐全的后台内存优化工具，含主题与磨砂玻璃、中英双语界面、全局快捷键、夜间免打扰、精细进程策略、自定义预设、优化历史趋势、诊断修复、节日彩蛋与更新检查等。
+- **MemOpt Lite（极简版）**：只保留三件核心事 —— **立即优化、自动优化、开机管理员自启**，另附带中英语言切换、节日彩蛋、赞助与鸣谢榜单。
 
 两版均为单文件 exe，使用 Windows 自带的 .NET Framework 4.x，无第三方运行库依赖；配置保存在各自 exe 同目录，计划任务、快捷方式、配置文件互不冲突，**可以同时安装、同时运行**。本文件合并了两版 README。
 
@@ -24,7 +24,8 @@
 | 立即优化 / 工作集回收 | 支持 | 支持 |
 | 自动优化 | 阈值、最短间隔，并支持空闲/全屏保护、持续低内存、每日计划、锁屏/唤醒触发等 | 仅阈值 + 最短间隔（每秒检查，默认 80% / 15 分钟） |
 | 管理员增强 | 可清理待机内存列表与系统文件缓存 | 无（只做工作集回收） |
-| 界面 | 浅色 / 深色 + 磨砂玻璃调校、进度条外观与平滑动画、多语言 | 极简浅色界面 |
+| 界面 | 浅色 / 深色 + 磨砂玻璃调校、进度条外观与平滑动画、中英双语宽体布局 | 极简浅色界面、中英双语宽体布局 |
+| 节日彩蛋 | 圣诞节、万圣节、春节、愚人节、国庆节、中秋节（完整主题、动效与设置窗口） | 同六节日（降级动效与静态主题优先） |
 | 高级功能 | 预设与自定义预设、排除列表、细粒度进程规则、快捷键、免打扰、保护策略、历史趋势、自检修复、诊断报告、配置备份、检查更新 | 无 |
 | 系统托盘 | 支持，菜单项较丰富 | 支持 |
 | 赞助me! / 鸣谢榜单 | 支持 | 支持 |
@@ -45,17 +46,25 @@
 
 ![深色设置界面预览](preview-settings-dark.png)
 
-高级与维护、优化历史与趋势：
+高级与维护（优化预设与自定义预设相邻）、优化历史与趋势：
 
 ![高级与维护](preview-advanced.png)
 
 ![优化历史与趋势](preview-history.png)
 
-高级与维护（向下滚动）：全局快捷键、夜间免打扰、精细流程规则与自定义预设：
+高级与维护（向下滚动）：定时计划与夜间免打扰相邻，以及全局快捷键、精细流程规则：
 
-![全局快捷键与夜间免打扰](preview-advanced-hotkeys.png)
+![定时计划与夜间免打扰](preview-advanced-schedule.png)
 
-![精细流程规则与自定义预设](preview-advanced-rules.png)
+![全局快捷键与精细流程规则](preview-advanced-hotkeys.png)
+
+English 宽体布局（主界面、设置与高级页面均为重新排版的宽体 UI，避免英文文案溢出）：
+
+![English 宽体主界面](preview-en.png)
+
+![English 宽体设置界面](preview-settings-en.png)
+
+![English 宽体高级与维护](preview-advanced-en.png)
 
 鸣谢榜单（显示爱发电公开名单并与同目录 `鸣谢名单.txt` 合并去重）：
 
@@ -67,9 +76,31 @@
 
 ![选择安装语言](preview-language.png)
 
+节日彩蛋（v1.0.2，六节日主题、粒子/动效、祝福卡与共用设置窗口）：
+
+![中秋节彩蛋](preview-festival-midautumn.png)
+
+![节日彩蛋共用设置窗口](preview-festival-settings.png)
+
+![国庆节彩蛋（English）](preview-festival-nationalday-en.png)
+
+![春节彩蛋](preview-festival-spring.png)
+
+![万圣节彩蛋](preview-festival-halloween.png)
+
 ### Lite 版 MemOpt Lite
 
 ![MemOpt Lite 主界面](mem-opt-lite/preview-lite.png)
+
+![MemOpt Lite English 宽体主界面](mem-opt-lite/preview-lite-en.png)
+
+节日彩蛋（Lite 同样支持六节日主题、徽章、祝福卡与共用设置窗口）：
+
+![Lite 中秋节彩蛋](mem-opt-lite/preview-lite-midautumn.png)
+
+![Lite English 国庆节彩蛋](mem-opt-lite/preview-lite-nationalday-en.png)
+
+![Lite 节日彩蛋设置](mem-opt-lite/preview-lite-festival-settings.png)
 
 安装时先选择语言，再进入安装界面：
 
@@ -90,8 +121,8 @@
 ![图标多尺寸预览](assets/icon/memopt-icon-sizes.png)
 
 - 设计源文件：[assets/logo/memopt-logo.svg](assets\logo/memopt-logo.svg)（1024×1024，圆角方砖外部透明）。
-- 应用图标：[assets/icon/memopt.ico](assets\icon\memopt.ico)，包含 16 / 24 / 32 / 48 / 64 / 128 / 256 七个 32 位带透明通道的尺寸；另附 256px 的 [memopt-icon.png](assets\icon\memopt-icon.png)。
-- 生成脚本：[tools/build_icon.py](assets\tools\build_icon.py)。修改 SVG 后，在完整版项目根目录用带 Pillow 的 Python 运行它（需要本机 Microsoft Edge 做无头渲染）重新生成 ico 与尺寸对照图，然后重新执行 `.\build.ps1`。脚本也会同步生成 `assets/icon/icon-{000,001,...}.png` 各尺寸单图。
+- 应用图标：[assets/icon/memopt.ico](assets/icon/memopt.ico)，包含 16 / 24 / 32 / 48 / 64 / 128 / 256 七个 32 位带透明通道的尺寸；另附 256px 的 [memopt-icon.png](assets/icon/memopt-icon.png)。
+- 生成脚本：[tools/build_icon.py](tools/build_icon.py)。修改 SVG 后，在完整版项目根目录用带 Pillow 的 Python 运行它（需要本机 Microsoft Edge 做无头渲染）重新生成 ico 与尺寸对照图，然后重新执行 `.\build.ps1`。脚本也会同步生成 `assets/icon/icon-{000,001,...}.png` 各尺寸单图。
 - 完整版程序的 PE 图标资源（资源管理器、任务栏、开始菜单、快捷方式使用）与内嵌托管资源 `MemOpt.memopt.ico`（程序运行时加载）来自同一个 ico（Lite 同样嵌入图标）；窗口标题栏、任务栏按钮与托盘图标都会显示 MEM 徽标。若资源管理器仍缓存旧图标，按 `F5` 刷新或重新打开文件夹即可。
 
 ## 完整版功能特性
@@ -141,7 +172,7 @@
 - **配置备份/恢复**：将 `MemOptSetting.ini` 备份到指定位置或从备份恢复（恢复后立即生效并刷新界面）；不会恢复历史记录。
 - **打开数据目录**：从“高级与维护”打开程序所在文件夹。
 - **推荐策略**：根据物理内存总量给出阈值/间隔/最小工作集建议，一键采用（即均衡预设）。
-- **检查更新（可选）**：在“高级与维护”填写 GitHub 仓库（`owner/repo` 或 GitHub URL）后可检查 GitHub Releases 最新 tag，并可与启动时自动检查配合；比较的是版本号 tag（如 `v1.0.1`），**只提示、不自动下载或安装更新**。需要通过代理/能访问 `api.github.com` 的网络。
+- **检查更新（可选）**：默认仓库为 `https://github.com/Neo-Lau-Zhang/Mem-Opt/releases`，也可在“高级与维护”填写其他 GitHub 仓库（`owner/repo`、仓库 URL 或 Releases URL）后检查 GitHub Releases 最新 tag，并可与启动时自动检查配合；比较的是版本号 tag（如 `v1.0.2`），**只提示、不自动下载或安装更新**。需要通过代理/能访问 `api.github.com` 的网络。
 - **开机自启（管理员权限）**：通过 Windows 计划任务 `MemOpt` 实现，登录时延迟 8 秒以最高权限静默启动（`--minimized`），不弹 UAC；首次以管理员身份启动时自动注册。程序清单声明 `requireAdministrator`，手动双击时会弹一次 UAC。
 - **单实例**：重复启动不会出现多个托盘图标。
 
@@ -168,6 +199,21 @@
 - **主界面直达入口**：主界面底部新增三个大按钮：**“优化历史与趋势”**、**“高级与维护”** 与 **“鸣谢榜单”**，无需从托盘右键即可打开对应窗口；原有“立即优化”“设置”“隐藏到托盘”“退出程序”“找到的片源www”“赞助me!”按钮保留。
 - **鸣谢榜单与赞助**：主界面“鸣谢榜单”打开鸣谢窗口，显示赞助 MemOpt 的爱发电昵称（公开接口校验与本地名单合并规则详见下文“鸣谢榜单与赞助”专节）。
 
+### 节日彩蛋（v1.0.2，完整版与 Lite 版共用）
+
+主界面会根据**本机本地日期**自动切换节日主题与装饰，效果只作用于显示层：不修改系统设置、不伪造系统告警、不影响内存优化的真实数据与逻辑。主界面标题区会显示当前节日徽章，点击徽章或设置入口可打开共用的“节日彩蛋”设置窗口。
+
+- **圣诞节**（12 月 24 日至 26 日）：红绿主题、圣诞图标与雪花徽章；完整版点击主窗口空白处生成落雪粒子（每次 2–8 个、大小 8–24 像素、约 1.5–4 秒下落消散，同屏最多 120 个，点击冷却 80 毫秒），Lite 仅保留静态主题与徽章。
+- **万圣节**（10 月 31 日至 11 月 2 日）：蛛网、南瓜灯与底部蜡烛；启动约 1.5 秒后弹出非阻塞、可关闭的“Trick or Treat / 不给糖就捣蛋”弹窗（每会话最多一次，可勾选“今日不再提醒”）。**给糖**打开作者爱发电主页；**不给糖**先显示至少 5 秒免责提示“这是一个随机的网站，如有不良内容与该软件无关”，经用户确认后才从白名单中随机打开一个网站。白名单默认为空，此时只提示、不打开任何网站。完整版蜡烛低频闪烁，Lite 静态展示。
+- **春节**（农历除夕至正月十五，按农历库计算，不硬编码公历日期）：红金主题、灯笼、福字徽章与启动烟花；烟花可点击跳过、每会话最多一次、默认静音、非阻塞，持续 3–10 秒；Lite 粒子数更少。开启“减少动画”后关闭烟花，仅保留静态喜庆主题。
+- **愚人节**（4 月 1 日）：仅在显示层随机化内存进度条的显示值与颜色，并标注“愚人节效果”；不修改真实监控数据，不伪造系统告警。Lite 的偏差与变色频率更低。
+- **国庆节**（默认 10 月 1 日至 5 日，结束日可在设置中调整，例如改为 10 月 7 日）：红金主题、红灯笼与国庆问候徽章；完整版灯笼轻柔摆动，Lite 静态展示。
+- **中秋节**（默认农历八月十五当天，可关闭“单日”开关改为农历八月十四至十六）：月色渐变主题、桂花与玉兔徽章；点击月亮显示祝福卡。完整版同时生成 5–10 个桂花粒子（同屏最多 40 个、约 2–3 秒消散、冷却 30 秒），Lite 仅显示祝福卡与静态主题。
+- **重叠优先级**：春节 > 中秋节 > 国庆节 > 万圣节 > 圣诞节 > 愚人节；同时只启用一个主主题。Lite 只加载主主题的降级效果。
+- **设置入口**：完整版“设置 → 节日彩蛋…”，Lite 主界面标题区节日徽章。两版共用同一设置窗口：彩蛋总开关、六个单节日开关、减少动画（圣诞落雪、春节烟花、万圣蜡烛、国庆灯笼摆动、愚人节进度条动画统一降级为静态主题，中秋桂花粒子同步关闭）、国庆结束月/日、中秋仅八月十五、万圣节随机网站白名单。
+- **安全与资源限制**：完整版每页最多 6 个动画元素、粒子最多 120 个；Lite 每页最多 2 个动画元素、无粒子（春节烟花除外，最多 40 个粒子）。所有外链绝不自动打开；白名单只接受完整的 `http://` 或 `https://` 地址，无效地址自动忽略；“不给糖”的跳转至少经过 5 秒提示并等待用户确认，使用不带脚本权限的默认浏览器打开。两版均不写入系统计划任务/注册表等与节日无关的设置。
+- **节日设计素材**：`assets/festival/` 目录附带六个节日的 256×256 可缩放矢量图标（`christmas.svg`、`halloween.svg`、`spring-festival.svg`、`april-fools.svg`、`national-day.svg`、`mid-autumn.svg`）；程序内绘制主题、粒子、月亮与卡片，不依赖联网加载资源。
+
 ## Lite 版功能特性
 
 ### 保留的功能
@@ -176,11 +222,13 @@
 - **自动优化**：每秒钟检查一次内存占用；达到阈值（50%–99%，默认 80%）且距离上次优化超过最短间隔（1–240 分钟，默认 15 分钟）时自动执行。
 - **开机自启（管理员权限）**：通过 Windows 计划任务 `MemOptLite`，登录后延迟 8 秒以最高权限后台静默启动（`--minimized`），不弹 UAC。
 - **系统托盘常驻**：关闭窗口即隐藏到托盘，托盘菜单可打开主界面、立即优化、开关自动优化、退出。
+- **中英双语宽体界面**：顶部提供“语言 / Language”下拉框，支持简体中文与 English；English 使用重新设计的加宽布局，按钮、选项与上次优化信息不会溢出；选择会立即保存并同步托盘菜单。
+- **节日彩蛋**：支持圣诞节、万圣节、春节、愚人节、国庆节、中秋节的主题、徽章、祝福卡与共用“节日彩蛋”设置窗口；Lite 采用降级动效与静态主题优先的资源策略。
 - **赞助与鸣谢榜单**：主界面“赞助me!”按钮打开作者爱发电主页 `https://www.afdian.com/a/Neo_L_Z`；“鸣谢榜单”按钮打开独立弹窗，显示爱发电公开赞助者昵称，并合并 exe 同目录的 `鸣谢名单.txt`（每行一个昵称，`#` 注释，空行忽略，按不区分大小写去重）。弹窗支持“打开爱发电主页”“刷新”“关闭”；网络失败或公开名单为空时给出清晰说明。
 
 ### 砍掉的功能
 
-设置中心（主题/深浅色/磨砂玻璃/进度条外观/调色板/玻璃调校滑块）、多语言、全局快捷键、免打扰时段、优化历史与趋势、高级与维护（预设/排除列表/细粒度进程规则/每日定点/锁屏唤醒/诊断）、自定义预设、账号/更新检查等全部移除。
+完整版设置中心（主题/深浅色/磨砂玻璃/进度条外观/调色板/玻璃调校滑块）、全局快捷键、免打扰时段、优化历史与趋势、高级与维护（预设/排除列表/细粒度进程规则/每日定点/锁屏唤醒/诊断）、自定义预设、账号/更新检查等全部移除；Lite 只额外提供语言切换与共用的节日彩蛋设置窗口。
 
 > 说明：公开感谢榜接口已验证可返回真实赞助者昵称；本账号目前尚无赞助者，所以名单为空是正常现象，出现赞助者后点击“刷新”即可显示。程序不会展示虚构昵称；也可以将真实赞助者昵称写入 `鸣谢名单.txt`，弹窗会一并读取。
 
@@ -197,16 +245,16 @@
 
 ## 下载与安装
 
-发行目录 `西西软件/Mem-Opt`（桌面上的子目录）中提供：
+发行包发布在 [GitHub Releases](https://github.com/Neo-Lau-Zhang/Mem-Opt/releases)。下载页中的主要文件：
 
 | 文件 | 说明 |
 | --- | --- |
-| [MemOptSetup.exe](西西软件/Mem-Opt/MemOptSetup.exe) | 完整版单文件安装程序（推荐） |
-| [MemOptLiteSetup.exe](西西软件/Mem-Opt/MemOptLiteSetup.exe) | Lite 版单文件安装程序（推荐） |
-| [MemOpt.exe](西西软件/Mem-Opt/MemOpt.exe) | 完整版绿色版主程序 |
-| [MemOptLite.exe](西西软件/Mem-Opt/MemOptLite.exe) | Lite 版绿色版主程序 |
-| [MemOpt.zip](西西软件/Mem-Opt/MemOpt.zip) | 完整版完整发布包（exe、安装器、源码、脚本、图标、文档、预览图等） |
-| [MemOpt-Lite.zip](西西软件/Mem-Opt/MemOpt-Lite.zip) | Lite 版完整发布包 |
+| `MemOptSetup.exe` | 完整版单文件安装程序（推荐，见 Release 附件） |
+| `MemOptLiteSetup.exe` | Lite 版单文件安装程序（推荐，见 Release 附件） |
+| `MemOpt.exe` | 完整版绿色版主程序 |
+| `MemOptLite.exe` | Lite 版绿色版主程序 |
+| `MemOpt.zip` | 完整版完整发布包（exe、安装器、源码、脚本、图标、文档、预览图等） |
+| `MemOpt-Lite.zip` | Lite 版完整发布包 |
 
 ### 安装包步骤
 
@@ -275,11 +323,11 @@ Lite 版：
 - 底部快捷按钮：隐藏到托盘、退出程序、找到的片源www、赞助me!（打开 `https://www.afdian.com/a/Neo_L_Z`）。
 - 鼠标在开启磨砂时移动到窗口上会显示柔和高光光晕（可在设置中调整大小/强度或关闭）。
 
-Lite 版主界面更简洁：顶部标题与副标题、内存占用卡片（百分比、状态、进度条与已用/可用/总量、立即优化与上次优化结果）、“自动优化”设置区（开关、阈值、最短间隔）、“系统”设置区（开机自动启动）、底部四个按钮（隐藏到托盘、退出程序、赞助me!、鸣谢榜单）。
+Lite 版主界面更简洁：顶部标题、语言下拉框与节日徽章、内存占用卡片（百分比、状态、进度条与已用/可用/总量、立即优化与上次优化结果）、“自动优化”设置区（开关、阈值、最短间隔）、“系统”设置区（开机自动启动）、底部四个按钮（隐藏到托盘、退出程序、赞助me!、鸣谢榜单）。English 使用重新设计的宽体布局。
 
 ### 设置说明
 
-完整版设置页分为几块：
+完整版“设置”是**独立窗口**：从主界面右上角“设置”或托盘右键“设置…”打开，显示在任务栏、非模态（不阻塞主界面，可与其他窗口自由切换）；重复点击会复用并前置已有设置窗口。中文使用 560 逻辑宽的紧凑布局，English 使用重新设计的 760 逻辑宽宽体布局；切换语言时窗口会重新排版。
 
 | 分区 | 内容 |
 | --- | --- |
@@ -289,24 +337,25 @@ Lite 版主界面更简洁：顶部标题与副标题、内存占用卡片（百
 | 内存进度条 | 柔和四段渐变 / 四段纯色 / 经典单色。底色使用纯色，渐变仅用于已填充部分；“平滑过渡动画”开关控制数值变化时是否平滑滑过（默认开启）。 |
 | 自动优化 | 开启/关闭自动优化；阈值（50–99%）、最短间隔（1–120 分钟）、最小工作集（1–1024 MB）、是否清理系统缓存与待机列表。 |
 | 系统 | 开机自动启动（通过计划任务以管理员权限后台静默运行）。 |
+| 节日彩蛋 | “节日彩蛋…”按钮打开共用设置窗口：彩蛋总开关、六节日开关、减少动画、国庆结束日、中秋仅八月十五与万圣节白名单。 |
 | 底部 | 恢复默认、应用、完成（还有待应用修改时会自动先应用）。 |
 
-高 DPI 下所有界面按 125%/150% 缩放清晰排版；布局宽度经过调整，页脚四个按钮文字完整居中。
+高 DPI 下所有界面按 125%/150% 缩放清晰排版；布局宽度经过调整，页脚四个按钮文字完整居中。English 宽体布局会随语言即时重排，并同步更新主界面、高级与维护、历史与鸣谢窗口。
 
 ### 高级与维护（完整版）
 
-从主界面“高级与维护”按钮或托盘右键 →“高级与维护…”打开，采用滚动面板：
+从主界面“高级与维护”按钮或托盘右键 →“高级与维护…”打开，采用滚动面板（English 为重新设计的宽体布局）。页面按以下顺序分组：
 
 - **优化预设**：均衡 / 游戏 / 办公 / 低内存。一键切换策略（阈值/间隔/最小工作集/管理员增强），不覆盖排除列表与外观。
+- **自定义预设**（与优化预设相邻）：选择已保存的自定义预设、应用/删除预设，输入名称并保存当前参数为预设。
 - **进程排除列表**：多行文本框，分号或换行分隔；保存时自动规范化。
 - **活动保护与低内存保护**：空闲检测开关与等待秒数（0 关闭）、全屏保护开关、暂停所有后台自动优化、持续低内存开关/阈值/持续秒数/冷却分钟。
-- **全局快捷键**：启用/禁用，立即优化快捷键与暂停/恢复快捷键输入框（默认 `Ctrl+Alt+O` / `Ctrl+Alt+P`）。
-- **夜间免打扰**：启用开关、开始时间与结束时间（`HH:mm` 数字框，支持跨午夜）。
-- **精细流程规则**：多行规则 `进程名|模式|阈值MB`（`exclude` / `threshold` / `always`）和“自动优化时跳过当前前台进程”开关。
-- **自定义预设**：选择已保存的自定义预设、应用/删除预设，输入名称并保存当前参数为预设。
 - **定时计划与场景触发**：每日定时（HH:mm）、锁屏触发、唤醒触发。
+- **夜间免打扰**（紧跟在定时计划之后）：启用开关、开始时间与结束时间（`HH:mm` 数字框，支持跨午夜）。
 - **结果通知**：策略下拉框（关闭/仅错误/重要/全部）与重要结果通知阈值（MB）。
 - **外观辅助 / 更新 / 系统**：跟随系统高对比度；GitHub 仓库与启动时检查更新；检查更新按钮；自检/修复配置/导出诊断报告/备份配置/恢复配置/打开数据目录/采用推荐策略/日志框。
+- **全局快捷键**：启用/禁用，立即优化快捷键与暂停/恢复快捷键输入框（默认 `Ctrl+Alt+O` / `Ctrl+Alt+P`）。
+- **精细流程规则**：多行规则 `进程名|模式|阈值MB`（`exclude` / `threshold` / `always`）和“自动优化时跳过当前前台进程”开关。
 - 修改后点击左下角“应用”保存并立即生效；关闭窗口不会自动保存高级页面里尚未应用的内容（内置/自定义预设的“应用预设”会立即生效并保存）。
 
 ## 自动优化策略与触发条件（完整版）
@@ -368,7 +417,7 @@ Lite 版主界面更简洁：顶部标题与副标题、内存占用卡片（百
 | `NotifyThresholdMB` | `128` | 自动优化“重要结果”通知的释放阈值（MB） |
 | `FollowHighContrast` | `True` | 跟随系统高对比度外观 |
 | `UpdateCheckOnStartup` | `False` | 启动时检查更新（约启动 12 秒后，仅作提醒） |
-| `UpdateRepoUrl` | 空 | GitHub 仓库：`owner/repo` 或 `https://github.com/owner/repo` |
+| `UpdateRepoUrl` | `https://github.com/Neo-Lau-Zhang/Mem-Opt/releases` | 更新检查仓库：支持 `owner/repo`、仓库 URL 或 Releases URL |
 | `Theme` | `Light` | 界面主题：`Light` / `Dark` |
 | `GlassEnabled` | `True` | 磨砂玻璃材质开关（与深浅色独立） |
 | `TransparencyPercent` | `5` | 磨砂透明度（0–30）；>0 时允许启用真实背景模糊层 |
@@ -390,14 +439,27 @@ Lite 版主界面更简洁：顶部标题与副标题、内存占用卡片（百
 | `ForegroundProtectionEnabled` | `True` | 自动优化是否跳过当前前台进程（手动优化不受影响） |
 | `ProcessRules` | 空 | 精细流程规则，单行分号分隔，如 `chrome\|exclude\|0;calc\|threshold\|60;foo\|always\|30` |
 | `CustomPresets` | 空 | 自定义预设，分号分隔的 `名称\|阈值\|间隔分钟\|最小工作集MB\|管理员增强\|自动优化`（内部格式） |
+| `festival.masterSwitch` | `True` | 节日彩蛋总开关（完整版与 Lite 同名） |
+| `festival.christmas` | `True` | 圣诞节开关 |
+| `festival.halloween` | `True` | 万圣节开关 |
+| `festival.springFestival` | `True` | 春节开关 |
+| `festival.aprilFools` | `True` | 愚人节效果开关 |
+| `festival.nationalDay` | `True` | 国庆节开关 |
+| `festival.midAutumn` | `True` | 中秋节开关 |
+| `festival.reduceMotion` | `False` | 减少动画：关闭烟花、摆动、粒子与进度条动画等，只保留静态主题 |
+| `festival.halloween.randomWebsiteWhitelist` | 空 | 万圣节“不给糖”白名单，只接受完整 `http://` / `https://` 地址 |
+| `festival.halloween.dismissDate` | 空 | “今日不再提醒”日期（`yyyy-MM-dd`，内部记录） |
+| `festival.nationalDay.endMonth` | `10` | 国庆结束月份（10–12） |
+| `festival.nationalDay.endDay` | `5` | 国庆结束日（1–31，按当月天数收束） |
+| `festival.midAutumn.singleDay` | `True` | 仅农历八月十五启用；`False` 为农历八月十四至十六 |
 
-> 快捷键修改需点击高级窗口“应用”生效；如果输入格式错误、两项冲突或快捷键被其他程序占用，会提示原因且不覆盖当前生效设置。语言、夜间免打扰与进程规则同样在点击“应用”后保存并在后续自动优化判断中立即生效。`MemOptSetting.ini` 中的 `ProcessRules` / `CustomPresets` 请优先通过界面编辑，避免手写格式错误。
+> 快捷键修改需点击高级窗口“应用”生效；如果输入格式错误、两项冲突或快捷键被其他程序占用，会提示原因且不覆盖当前生效设置。语言、夜间免打扰与进程规则同样在点击“应用”后保存并在后续自动优化判断中立即生效；节日彩蛋的 13 个 `festival.*` 键在共用“节日彩蛋”窗口点击“应用”后保存（`halloween.dismissDate` 为自动记录，不需要手写）。`MemOptSetting.ini` 中的 `ProcessRules` / `CustomPresets` 请优先通过界面编辑，避免手写格式错误。
 
 “恢复默认”会立即应用并保存：`Theme=Light`、`GlassEnabled=True`、`BarStyle=PastelGradient`、`SmoothBarAnimation=True`，四个磨砂滑块回到 5 / 45 / 100 / 100，自动优化回到阈值 85%、间隔 15 分钟、最小工作集 20 MB。未在 ini 中出现的键使用默认值。
 
 ### Lite 版 `MemOptLiteSetting.ini`
 
-exe 同目录的 `MemOptLiteSetting.ini`，只包含 5 项：
+exe 同目录的 `MemOptLiteSetting.ini`，基础 6 项：
 
 ```ini
 AutoOptimize=True
@@ -405,9 +467,12 @@ ThresholdPercent=80
 IntervalMinutes=15
 StartupInitialized=True
 LastOptimizeUtcTicks=0
+Language=zh-CN
 ```
 
-修改阈值、间隔、自动优化或开机自启后立即保存。首次运行（已是管理员）会自动注册计划任务 `MemOptLite`。可选数据文件 `鸣谢名单.txt`（exe 同目录，UTF-8）：每行一个爱发电赞助者昵称，`#` 开头为注释；安装包会附带空白模板，覆盖安装不会删除已填写的名单。
+另有节日彩蛋配置（`festival.*`，由主界面节日徽章/“节日彩蛋”窗口写入，键名与默认值与完整版相同）：`festival.masterSwitch=True`、`festival.christmas=True`、`festival.halloween=True`、`festival.springFestival=True`、`festival.aprilFools=True`、`festival.nationalDay=True`、`festival.midAutumn=True`、`festival.reduceMotion=False`、`festival.halloween.randomWebsiteWhitelist=`（空）、`festival.halloween.dismissDate=`（空）、`festival.nationalDay.endMonth=10`、`festival.nationalDay.endDay=5`、`festival.midAutumn.singleDay=True`。完整键表与含义见上文完整版配置表。
+
+修改阈值、间隔、自动优化、开机自启或界面语言后立即保存；节日设置点击窗口“应用”后保存。旧版本配置没有 `Language` 项时按 `zh-CN` 处理；未知语言值回退为 `zh-CN`。首次运行（已是管理员）会自动注册计划任务 `MemOptLite`。可选数据文件 `鸣谢名单.txt`（exe 同目录，UTF-8）：每行一个爱发电赞助者昵称，`#` 开头为注释；安装包会附带空白模板，覆盖安装不会删除已填写的名单。
 
 ### 数据文件（完整版）
 
@@ -468,7 +533,7 @@ cd .
 - `src\app.manifest`（管理员权限与 DPI 感知等）；
 - `assets\icon\memopt.ico` 作为 PE 图标（`/win32icon`），同时作为托管资源 `MemOpt.memopt.ico`（`/resource`）。
 
-构建前请确认 `assets\icon\memopt.ico` 存在；程序版本信息定义在 `src\AssemblyInfo.cs`（当前 1.0.0.0，写入汇编/文件版本，供“检查更新”和诊断报告使用）。构建脚本会自动停止本目录正在运行的 MemOpt 后重编，并在具备管理员权限时自动重启。
+构建前请确认 `assets\icon\memopt.ico` 存在；程序版本信息定义在 `src\AssemblyInfo.cs`（当前 1.0.2.0，写入汇编/文件版本，供“检查更新”和诊断报告使用）。构建脚本会自动停止本目录正在运行的 MemOpt 后重编，并在具备管理员权限时自动重启。安装包界面与 `app.manifest` 的版本号同为 1.0.2。
 
 重新生成图标（可选，需要修改 SVG 时）：
 
@@ -520,7 +585,7 @@ powershell -ExecutionPolicy Bypass -File .\build-installer.ps1
 - 完整版除可选的“检查更新”外，以及两版的“鸣谢榜单”（打开/刷新时）外，程序不发起其他网络请求，不收集、不上传遥测或使用数据。Lite 版无更新检查。
 - 鸣谢榜单会向 `https://www.afdian.com` 的公开接口发起 HTTPS 请求，以读取创作者公开资料与公开感谢榜/赞助者昵称（如 `get-profile-by-slug`、`get-thank-sponsors`、`get-top-sponsors`、`get-sponsors`），只获取公开信息，不上传本机数据；同时可读取 exe 同目录的 `鸣谢名单.txt`。网络失败时只展示本地名单并给出提示。
 - 历史记录、配置、诊断报告均保存在本机程序目录；诊断报告默认替换用户名路径脱敏。
-- 完整版的检查更新仅会向 `api.github.com` 发起一次 HTTPS GET 请求以读取最新 Release/tag；启用启动检查时会在启动约 12 秒后请求一次。请求携带 `MemOpt-1.0.0` 标识性 User-Agent，不包含用户信息。
+- 完整版的检查更新仅会向 `api.github.com` 发起一次 HTTPS GET 请求以读取最新 Release/tag；启用启动检查时会在启动约 12 秒后请求一次。请求携带 `MemOpt-1.0.2` 标识性 User-Agent，不包含用户信息。
 - 当前版本不包含自动下载/自动安装更新；发现新版本仅弹出/托盘提示并附发布页面链接。
 
 ## 常见问题
@@ -536,7 +601,8 @@ powershell -ExecutionPolicy Bypass -File .\build-installer.ps1
 - **导出 CSV 中文乱码**：CSV 使用 UTF-8 带 BOM，用 Excel 直接打开；若仍异常请在 Excel 选择“数据 → 从文本/CSV”并以 UTF-8 导入。
 - **历史记录/配置丢失**：配置和历史保存在 exe 同目录（完整版安装版为 `%ProgramFiles%\MemOpt`，Lite 为 `%ProgramFiles%\MemOptLite`）；移动程序或迁移设置时请带上对应 ini（完整版还需 `MemOptHistory.tsv`），覆盖安装不会删除它们。
 - **鸣谢榜单一直是空的？** 公开感谢榜接口已实测可返回真实赞助者昵称；该账号目前尚无赞助者，所以显示空状态“还没有赞助者，期待你的支持”属正常现象。有人赞助并公开后点击“刷新”即可显示；选择匿名的赞助者不会出现在公开榜单中；也可将昵称写入 exe 同目录的 `鸣谢名单.txt`。
-- **Lite 版为什么没有设置中心、快捷键、历史等功能？** 这些是 Lite 版有意移除的功能，Lite 只保留立即优化、自动优化、开机管理员自启，以及赞助与鸣谢榜单；需要完整功能请安装完整版。
+- **Lite 版为什么没有设置中心、快捷键、历史等功能？** 这些是 Lite 版有意移除的功能，Lite 只保留立即优化、自动优化、开机管理员自启、中英语言切换，以及赞助、鸣谢榜单和节日彩蛋；需要完整功能请安装完整版。
+- **节日彩蛋为什么没有显示？** 彩蛋按本机本地日期自动启用，且必须开启“节日彩蛋”总开关与对应节日开关；若日期不在节日范围内可临时调整系统日期验证。开启“减少动画”会保留静态主题并关闭烟花/粒子/摆动。万圣节“不给糖”弹窗只在 10 月 31 日至 11 月 2 日出现，每会话最多一次；白名单为空时不会打开任何网站。
 
 ## 路线图 / 暂未内置
 
@@ -571,6 +637,8 @@ mem-opt/
 │  ├─ Hotkeys.cs          全局快捷键注册与派发（RegisterHotKey）
 │  ├─ Localization.cs     中英文界面字典与多语言切换
 │  ├─ Presets.cs          自定义优化预设与精细流程规则解析
+│  ├─ FestivalCore.cs     节日日期/农历/主题/设置与安全逻辑（与 Lite 共用）
+│  ├─ FestivalUi.cs       节日徽章、祝福卡、万圣节弹窗与共用设置窗口
 │  ├─ Theme.cs / Surface.cs / Controls.cs / GlassControls.cs / FrostPreview.cs / SoftSlider.cs / BackdropBlur.cs
 │  ├─ app.manifest        管理员权限清单
 │  └─ AssemblyInfo.cs     版本信息
@@ -579,6 +647,7 @@ mem-opt/
 │  └─ installer.manifest  安装器管理员权限/DPI 清单
 ├─ assets/logo/memopt-logo.svg   1024px 矢量源
 ├─ assets/icon/                   ico 与 PNG 图标
+├─ assets/festival/               六个节日的 256px SVG 设计素材
 ├─ tools/build_icon.py           图标生成脚本（Pillow + Edge 无头）
 ├─ build.ps1                     一键构建
 ├─ build-installer.ps1           构建 MemOptSetup.exe 安装包
@@ -591,12 +660,12 @@ mem-opt/
 
 ```text
 mem-opt-lite/
-├─ src/                 主程序源码（C# WinForms；含 ThanksForm.cs 鸣谢弹窗、SponsorDirectory.cs 名单合并）
+├─ src/                 主程序源码（C# WinForms；含 FestivalCore/FestivalUi、Localization.cs、ThanksForm.cs、SponsorDirectory.cs）
 ├─ assets/icon/         应用图标 memopt.ico
 ├─ installer/           安装器源码与清单（内置语言选择）
 ├─ build.ps1            编译 MemOptLite.exe
 ├─ build-installer.ps1  编译 MemOptLiteSetup.exe
-├─ preview-lite.png     界面预览
+├─ preview-lite.png / preview-lite-en.png 等  中英文与节日界面预览
 ├─ 鸣谢名单.txt          可选鸣谢昵称模板（每行一个昵称）
 └─ README.md
 ```
@@ -608,5 +677,4 @@ mem-opt-lite/
 - 优化效果以“优化前后可用物理内存之差”估算；各进程工作集会被换出到页面文件，短时间内反复访问会重新从磁盘加载，不建议把阈值和间隔设得过低。
 - 本项目仅支持 Windows 10/11；完整版的真实背景模糊依赖 DWM 的 Blur Behind 接口，不支持时自动降级为普通半透明。
 - 计划任务绑定当前 exe 路径；移动文件夹后需要重新勾选开机自启或重新运行相应的计划任务注册脚本。
-- 当前版本 `1.0.1.0`；构建产物为未签名 exe，分发时请自行校验哈希或在 Release 中附带校验值。
-
+- 当前版本 `1.0.2.0`；构建产物为未签名 exe，分发时请自行校验哈希或在 Release 中附带校验值。

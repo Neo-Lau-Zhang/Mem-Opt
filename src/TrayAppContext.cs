@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
+using MemOpt.Shared;
 
 namespace MemOpt
 {
@@ -22,6 +23,7 @@ namespace MemOpt
         private readonly ToolStripMenuItem historyItem;
         private readonly ToolStripMenuItem advancedItem;
         private readonly ToolStripMenuItem settingsItem;
+        private readonly ToolStripMenuItem festivalItem;
         private readonly ToolStripMenuItem exitItem;
         private readonly object resultLock = new object();
         private OptimizationResult pendingResult;
@@ -35,6 +37,9 @@ namespace MemOpt
         private HistoryForm historyForm;
         private AdvancedForm advancedForm;
         private SettingsForm settingsForm;
+        private FestivalDialog festivalDialog;
+        private DateTime lastFestivalDay = DateTime.MinValue;
+        private bool festivalChecked;
         private DateTime lowYieldUntilUtc = DateTime.MinValue;
         private int lowMemStreak = 0;
         private int lastDailyKey = -1;
@@ -94,6 +99,8 @@ namespace MemOpt
             advancedItem.Click += delegate { OpenAdvanced(); };
             settingsItem = new ToolStripMenuItem(Loc.T("设置…"));
             settingsItem.Click += delegate { OpenSettings(); };
+            festivalItem = new ToolStripMenuItem(Loc.T("节日彩蛋…"));
+            festivalItem.Click += delegate { OpenFestivalSettings(); };
             exitItem = new ToolStripMenuItem(Loc.T("退出"));
             exitItem.Click += delegate { ExitApp(); };
             menu.Items.Add(openItem);
@@ -104,6 +111,7 @@ namespace MemOpt
             menu.Items.Add(historyItem);
             menu.Items.Add(advancedItem);
             menu.Items.Add(settingsItem);
+            menu.Items.Add(festivalItem);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(exitItem);
             menu.Opening += delegate
@@ -229,6 +237,7 @@ namespace MemOpt
                 historyItem.Text = Loc.T("优化历史与趋势…");
                 advancedItem.Text = Loc.T("高级与维护…");
                 settingsItem.Text = Loc.T("设置…");
+                festivalItem.Text = Loc.T("节日彩蛋…");
                 exitItem.Text = Loc.T("退出");
                 if (form != null && !form.IsDisposed) form.RefreshLanguage();
                 if (advancedForm != null && !advancedForm.IsDisposed) advancedForm.RefreshLanguage();
@@ -329,6 +338,53 @@ namespace MemOpt
             };
             settingsForm.Show();
             settingsForm.Activate();
+        }
+
+        /// <summary>打开共享的节日彩蛋设置窗口；应用后立即刷新所有界面与托盘行为。</summary>
+        public void OpenFestivalSettings()
+        {
+            FestivalOptions source = settings.Festival ?? new FestivalOptions();
+            using (FestivalSettingsForm dlg = new FestivalSettingsForm(source, Loc.English))
+            {
+                IWin32Window owner = (form != null && !form.IsDisposed && form.Visible) ? (IWin32Window)form : null;
+                if (dlg.ShowDialog(owner) == DialogResult.OK)
+                {
+                    settings.Festival = dlg.Result;
+                    settings.Save();
+                    RefreshFestivalViews();
+                }
+            }
+        }
+
+        private void RefreshFestivalViews()
+        {
+            if (form != null && !form.IsDisposed) form.ApplyViewSettings();
+            if (settingsForm != null && !settingsForm.IsDisposed) settingsForm.ReloadFromSettings();
+            lastFestivalDay = DateTime.MinValue;
+        }
+
+        private void ShowHalloweenDialogIfNeeded()
+        {
+            if (festivalChecked || festivalDialog != null) return;
+            FestivalOptions o = settings.Festival ?? new FestivalOptions();
+            if (FestivalCalendar.Active(FestivalCalendar.Now, o) != FestivalKind.Halloween) return;
+            string today = FestivalCalendar.Now.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (string.Equals(o.HalloweenDismissDate, today, StringComparison.Ordinal)) return;
+            festivalChecked = true;
+            festivalDialog = new FestivalDialog(Loc.English, "https://afdian.com/a/Neo_L_Z", o.HalloweenWhitelist,
+                delegate
+                {
+                    settings.Festival.HalloweenDismissDate = today;
+                    settings.Save();
+                },
+                delegate(string url)
+                {
+                    try { System.Diagnostics.Process.Start(url); } catch { }
+                });
+            festivalDialog.FormClosed += delegate { festivalDialog = null; };
+            IWin32Window owner = (form != null && !form.IsDisposed && form.Visible) ? (IWin32Window)form : null;
+            festivalDialog.Show(owner);
+            festivalDialog.Activate();
         }
 
         public void SetAutoOptimize(bool value)
@@ -432,6 +488,14 @@ namespace MemOpt
             try
             {
                 tickCount++;
+                DateTime festivalToday = FestivalCalendar.Now.Date;
+                if (festivalToday != lastFestivalDay)
+                {
+                    lastFestivalDay = festivalToday;
+                    festivalChecked = false;
+                    if (form != null && !form.IsDisposed) form.RefreshFestivalDate();
+                }
+                if (tickCount >= 2) ShowHalloweenDialogIfNeeded();
                 // 跟随 Windows 高对比度切换：系统开关变化后自动刷新主界面与高级窗口。
                 bool hcNow = SystemInformation.HighContrast;
                 if (hcNow != lastHighContrast)
@@ -669,6 +733,7 @@ namespace MemOpt
             try { if (historyForm != null && !historyForm.IsDisposed) historyForm.Close(); } catch { }
             try { if (advancedForm != null && !advancedForm.IsDisposed) advancedForm.Close(); } catch { }
             try { if (settingsForm != null && !settingsForm.IsDisposed) settingsForm.Close(); } catch { }
+            try { if (festivalDialog != null && !festivalDialog.IsDisposed) festivalDialog.Close(); } catch { }
             try
             {
                 tray.Visible = false;
