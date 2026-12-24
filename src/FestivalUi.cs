@@ -11,7 +11,7 @@ namespace MemOpt.Shared
     {
         private readonly bool english;
         private readonly string sponsorUrl;
-        private readonly List<string> whitelist;
+        private readonly List<string> randomSites;
         private readonly Action onDismissToday;
         private readonly Action<string> openUrl;
         private readonly Label lblDisclaimer;
@@ -30,7 +30,7 @@ namespace MemOpt.Shared
         {
             english = isEnglish;
             sponsorUrl = sponsorPage;
-            whitelist = FestivalConfig.ParseWhitelist(whitelistRaw);
+            randomSites = FestivalConfig.ResolveRandomSites(whitelistRaw);
             onDismissToday = dismissToday;
             openUrl = opener;
 
@@ -85,8 +85,8 @@ namespace MemOpt.Shared
             btnContinue.Visible = false;
             btnContinue.Click += delegate
             {
-                if (!openReady || whitelist.Count == 0) return;
-                string url = whitelist[rng.Next(whitelist.Count)];
+                if (!openReady || randomSites.Count == 0) return;
+                string url = randomSites[rng.Next(randomSites.Count)];
                 ConfirmAndOpen(url, T("这是一个随机网站，如有不良内容与该软件无关。确认打开吗？", "This is a random external site. If it contains inappropriate content it is unrelated to this software. Open it?"));
             };
             Controls.Add(btnContinue);
@@ -112,17 +112,10 @@ namespace MemOpt.Shared
                 else
                 {
                     waitTimer.Stop();
-                    if (whitelist.Count == 0)
-                    {
-                        lblDisclaimer.Text = T("未配置随机网站白名单，已取消打开。", "No whitelisted random website is configured; opening cancelled.");
-                    }
-                    else
-                    {
-                        openReady = true;
-                        btnContinue.Enabled = true;
-                        btnContinue.Visible = true;
-                        lblDisclaimer.Text = T("这是一个随机的网站，如有不良内容与该软件无关。", "This is a random external site. If it contains inappropriate content it is unrelated to this software.");
-                    }
+                    openReady = true;
+                    btnContinue.Enabled = true;
+                    btnContinue.Visible = true;
+                    lblDisclaimer.Text = T("这是一个随机的网站，如有不良内容与该软件无关。", "This is a random external site. If it contains inappropriate content it is unrelated to this software.");
                 }
             };
         }
@@ -307,14 +300,14 @@ namespace MemOpt.Shared
             chkMidSingle = AddCheck(T("中秋节仅农历八月十五当天（关闭则农历八月十四至十六）", "Mid-Autumn only on lunar Aug 15 (off: lunar Aug 14-16)"), 42, 372, w - 84);
             chkMidSingle.Checked = source.MidAutumnSingleDay;
 
-            Label wl = MakeLabel(T("不给糖随机网站白名单（完整 http/https 地址，分号或换行分隔；默认空）", "Halloween random-site whitelist (full http/https URLs, semicolon/newline separated; empty by default)"), 42, 408, w - 84, 44);
+            Label wl = MakeLabel(T("不给糖随机网站白名单（完整 http/https 地址，分号或换行分隔；留空则从内置随机站点直接跳转）", "Halloween random-site whitelist (full http/https URLs, semicolon/newline separated; leave empty to jump to a built-in random site)"), 42, 408, w - 84, 44);
             Controls.Add(wl);
             txtWhite = new TextBox();
             txtWhite.Bounds = new Rectangle(42, 458, w - 84, 82);
             txtWhite.Multiline = true; txtWhite.ScrollBars = ScrollBars.Vertical;
             txtWhite.Text = source.HalloweenWhitelist ?? "";
             Controls.Add(txtWhite);
-            Label tip = MakeLabel(T("安全说明：外链不会自动打开，必须经过至少 5 秒提示和用户确认；无效或非白名单地址会被拒绝。", "Safety: links never open automatically and require a 5-second notice plus confirmation; invalid/non-whitelisted URLs are rejected."), 42, 550, w - 84, 54);
+            Label tip = MakeLabel(T("安全说明：外链不会自动打开，必须经过至少 5 秒提示和用户确认；白名单仅接受完整 http/https 地址，留空时使用内置随机站点。", "Safety: links never open automatically and require a 5-second notice plus confirmation; the whitelist accepts only full http/https URLs, and an empty whitelist picks a built-in random site."), 42, 548, w - 84, 60);
             tip.ForeColor = Color.FromArgb(140, 72, 56);
             Controls.Add(tip);
 

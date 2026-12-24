@@ -51,6 +51,17 @@ namespace MemOpt.Shared
 
     public static class FestivalConfig
     {
+        // Built-in pool used when the whitelist field is empty (no whitelist restriction).
+        public static readonly string[] DefaultHalloweenSites = new string[]
+        {
+            "https://www.bing.com/",
+            "https://www.baidu.com/",
+            "https://www.wikipedia.org/",
+            "https://www.bilibili.com/",
+            "https://www.zhihu.com/",
+            "https://github.com/Neo-Lau-Zhang/Mem-Opt"
+        };
+
         private static bool Bool(string v) { return v == "1" || string.Equals(v, "True", StringComparison.OrdinalIgnoreCase); }
 
         // Parses one ini key. Returns true when the key belongs to the festival section.
@@ -120,6 +131,15 @@ namespace MemOpt.Shared
                 if (!result.Contains(u.AbsoluteUri)) result.Add(u.AbsoluteUri);
             }
             return result;
+        }
+
+        // Empty whitelist means no whitelist restriction: jump to a built-in random site.
+        // A non-empty whitelist restricts the jump to the listed sites only.
+        public static List<string> ResolveRandomSites(string raw)
+        {
+            List<string> parsed = ParseWhitelist(raw);
+            if (parsed.Count > 0) return parsed;
+            return new List<string>(DefaultHalloweenSites);
         }
     }
 
