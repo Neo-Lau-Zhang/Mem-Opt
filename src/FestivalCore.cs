@@ -55,11 +55,12 @@ namespace MemOpt.Shared
         public static readonly string[] DefaultHalloweenSites = new string[]
         {
             "https://www.bing.com/",
-            "https://www.baidu.com/",
             "https://www.wikipedia.org/",
             "https://www.bilibili.com/",
-            "https://www.zhihu.com/",
-            "https://github.com/Neo-Lau-Zhang/Mem-Opt"
+            "https://github.com/Neo-Lau-Zhang/Mem-Opt",
+            "https://space.bilibili.com/18399586",
+            "https://www.bilibili.com/video/BV1UT42167xb",
+            "https://360.com/"
         };
 
         private static bool Bool(string v) { return v == "1" || string.Equals(v, "True", StringComparison.OrdinalIgnoreCase); }

@@ -122,13 +122,12 @@ namespace MemOptLite
         }
     }
 
-    // 标题区节日入口：没有节日时显示“节日彩蛋…”，节日期间显示节日徽章样式。
+    // 标题区节日装饰徽章：没有节日时隐藏，节日期间仅作主题装饰。
     internal sealed class LiteFestivalChip : Control
     {
         public FestivalKind Kind = FestivalKind.None;
         public bool English;
         public Color Accent = Color.FromArgb(79, 112, 214);
-        private bool hover;
 
         public LiteFestivalChip()
         {
@@ -136,11 +135,8 @@ namespace MemOptLite
                 ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
             Font = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Bold, GraphicsUnit.Point);
-            Cursor = Cursors.Hand;
+            Cursor = Cursors.Default;
         }
-
-        protected override void OnMouseEnter(EventArgs e) { hover = true; Invalidate(); base.OnMouseEnter(e); }
-        protected override void OnMouseLeave(EventArgs e) { hover = false; Invalidate(); base.OnMouseLeave(e); }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -148,8 +144,8 @@ namespace MemOptLite
             g.SmoothingMode = SmoothingMode.AntiAlias;
             RectangleF r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
             Color fill = Kind == FestivalKind.None
-                ? (hover ? Color.FromArgb(232, 239, 252) : Color.FromArgb(246, 249, 255))
-                : (hover ? Mix(Accent, Color.Black, 0.86f) : Accent);
+                ? Color.FromArgb(246, 249, 255)
+                : Accent;
             using (GraphicsPath p = LiteDraw.RoundRect(r, r.Height / 2f))
             using (SolidBrush b = new SolidBrush(fill))
                 g.FillPath(b, p);
@@ -383,7 +379,7 @@ namespace MemOptLite
 
             festivalChip = new LiteFestivalChip();
             festivalChip.Text = "";
-            festivalChip.Click += delegate { ctx.OpenFestivalSettings(); };
+            festivalChip.Visible = false;
             festivalTimer = new Timer();
             festivalTimer.Interval = 50;
             festivalTimer.Tick += delegate { OnFestivalTick(); };
@@ -547,7 +543,6 @@ namespace MemOptLite
             tips.SetToolTip(numThreshold, LiteLoc.T("tip.threshold"));
             tips.SetToolTip(numInterval, LiteLoc.T("tip.interval"));
             tips.SetToolTip(btnSponsor, LiteLoc.T("tip.sponsor"));
-            tips.SetToolTip(festivalChip, LiteLoc.T("tip.festival"));
 
             ResumeLayout(false);
 
@@ -583,6 +578,7 @@ namespace MemOptLite
                 lblStatus.Bounds = LiteLoc.IsEnglish ? R(260, 92, 160, 22) : R(250, 92, 100, 22);
             else
                 lblStatus.Bounds = LiteLoc.IsEnglish ? R(330, 92, 200, 22) : R(316, 92, 100, 22);
+            festivalChip.BringToFront();
         }
 
         /// <summary>配置变化、跨天或语言切换时重新读取节日开关并刷新 Lite 外观。</summary>
@@ -594,6 +590,8 @@ namespace MemOptLite
             festivalAnimator.Configure(festivalKind, festivalOptions.ReduceMotion, true, false);
             ConfigureFestivalColors();
             memBar.DisplayOffsetPercent = 0;
+            // 节日彩蛋入口已在 UI 中隐藏；节日期间仅保留主题、粒子与祝福卡效果。
+            festivalChip.Visible = false;
             festivalChip.Kind = festivalKind;
             festivalChip.English = LiteLoc.IsEnglish;
             festivalChip.Accent = accentColor;

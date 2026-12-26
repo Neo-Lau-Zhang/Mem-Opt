@@ -80,6 +80,8 @@ namespace MemOptLite
             menu.Items.Add(autoItem);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(festivalItem);
+            festivalItem.Visible = false; // UI 中隐藏节日彩蛋入口
+            menu.Items[4].Visible = false; // 隐藏其前面的分组线
             menu.Items.Add(exitItem);
             tray.ContextMenuStrip = menu;
             tray.DoubleClick += delegate { ShowMain(); };

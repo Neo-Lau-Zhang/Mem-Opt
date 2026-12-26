@@ -112,6 +112,7 @@ namespace MemOpt
             menu.Items.Add(advancedItem);
             menu.Items.Add(settingsItem);
             menu.Items.Add(festivalItem);
+            festivalItem.Visible = false; // UI 中隐藏节日彩蛋入口
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(exitItem);
             menu.Opening += delegate

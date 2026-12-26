@@ -593,7 +593,7 @@ namespace MemOpt
             RectangleF badge = FestivalBadgeRect();
             if (badge.Contains(e.Location))
             {
-                ctx.OpenFestivalSettings();
+                // 节日徽章仅作主题装饰，不再作为设置入口。
                 return;
             }
             if (festivalKind == FestivalKind.MidAutumn && MoonRect().Contains(e.Location))

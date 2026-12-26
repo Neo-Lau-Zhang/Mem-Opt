@@ -353,6 +353,8 @@ namespace MemOpt
             btnFestival = MakeButton("节日彩蛋…", 358, 870, 150, 32, SoftButtonKind.Secondary);
             btnFestival.Font = new Font(FontName, 9F, FontStyle.Regular, GraphicsUnit.Point);
             btnFestival.TabIndex = 41;
+            // 按需求在 UI 中隐藏节日彩蛋入口；节日效果仍按日期自动运行。
+            btnFestival.Visible = false;
             btnFestival.Click += delegate
             {
                 ApplyPendingSliders();
